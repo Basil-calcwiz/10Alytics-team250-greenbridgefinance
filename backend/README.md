@@ -1,12 +1,13 @@
 # GreenBridge Finance - Backend API
 **10Alytics Hackathon (Team 250)**  
-**Developer:** Noble Ogbonna ([@ogboNoble001](https://github.com/ogboNoble001))
+**Developer:** Noble Ogbonna ([@ogboNoble001](https://github.com/ogboNoble001))  
+**Live Base URL:** https://greenbridge-api-sfvy.onrender.com
 
 GreenBridge Finance connects green SMEs and individuals across emerging and developed markets to concessionary green finance, credit scoring, and verified public badges based on ESG and Global Findex benchmarks.
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick Start (Local)
 
 ### 1. Install Dependencies
 ```bash
@@ -14,17 +15,11 @@ cd backend
 npm install
 ```
 
-### 2. Configure Environment
-Copy `.env.example` to `.env`:
-```bash
-cp .env.example .env
-```
-
-### 3. Run Development Server
+### 2. Run Development Server
 ```bash
 npm run dev
 ```
-The server will start on `http://localhost:5000` with **CORS enabled** for all frontend origins.
+The server will start on `http://localhost:5000` with **CORS enabled** for all frontend origins (set `DATABASE_URL` in your local `.env` to connect to PostgreSQL, or leave unset to run with seeded in-memory data).
 
 ---
 
