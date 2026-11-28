@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B1F1A" />
+    <meta
+      name="description"
+      content="GreenBridge Finance — Sustainable Financial Inclusion & Green Credit Platform (10Alytics Global Hackathon 2026, Team 250, SDG 12)."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>GreenBridge Finance — Sustainable Credit & SDG 12 Radar</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('greenbridge_theme_v1') || 'auto';
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (saved === 'auto' && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F3F7F5] text-slate-900 antialiased transition-colors duration-200 selection:bg-emerald-200 selection:text-emerald-950 dark:bg-[#07120F] dark:text-slate-100 dark:selection:bg-emerald-800 dark:selection:text-emerald-50">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
