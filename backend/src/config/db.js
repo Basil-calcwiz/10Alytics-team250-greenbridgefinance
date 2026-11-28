@@ -1,6 +1,6 @@
 import pg from 'pg';
 import dotenv from 'dotenv';
-import { initialAssessments, countryAnalyticsData } from './seedData.js';
+import { initialAssessments, countryAnalyticsData } from '../db/seedData.js';
 
 dotenv.config();
 
