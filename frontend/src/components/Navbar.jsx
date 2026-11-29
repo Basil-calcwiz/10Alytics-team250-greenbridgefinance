@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
-  { id: 'assess', label: 'Check My Score', short: 'Score', icon: Home },
-  { id: 'history', label: 'My Progress', short: 'Progress', icon: Clock },
-  { id: 'radar', label: 'Country Radar', short: 'Radar', icon: Globe },
-  { id: 'directory', label: 'Green Directory', short: 'Directory', icon: BookOpen }
+  { id: 'assess', label: 'Home', short: 'Home', icon: Home },
+  { id: 'history', label: 'History', short: 'History', icon: Clock },
+  { id: 'radar', label: 'Countries', short: 'Countries', icon: Globe },
+  { id: 'directory', label: 'Directory', short: 'Directory', icon: BookOpen }
 ];
 
 export default function Navbar({ activeTab, onTabChange, apiStatus, counts = {} }) {
