@@ -14,7 +14,16 @@ export default {
         sage: '#F3F7F5'
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+        sans: ['"Geist Variable"', '"Geist"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif']
+      },
+      letterSpacing: {
+        tightest: '-0.04em',
+        tighter: '-0.025em',
+        tight:   '-0.015em',
+        normal:  '0em',
+        wide:    '0.02em',
+        wider:   '0.05em',
+        widest:  '0.1em'
       }
     }
   },

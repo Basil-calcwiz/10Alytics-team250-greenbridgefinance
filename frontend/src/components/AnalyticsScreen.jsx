@@ -31,10 +31,6 @@ const short = (c) => (c.country === 'United Kingdom' ? 'UK' : c.country);
 const needIndex = (c) =>
   Math.round((c.climate_vulnerability_index + (100 - c.financial_inclusion_pct)) / 2);
 
-/**
- * Key Drivers of Financial Access & Green Readiness (Track 2 Core Objective).
- * Structured cleanly so Ifeyinwa's ML feature importances drop straight in.
- */
 const ACCESS_DRIVERS = [
   {
     factor: 'Digital Payment & Mobile Money Footprint',
@@ -67,8 +63,8 @@ function Delta({ a, b, higherIsBetter = true, unit = '' }) {
         d === 0
           ? 'text-slate-500'
           : good
-            ? 'text-emerald-700 dark:text-emerald-400'
-            : 'text-amber-700 dark:text-amber-400'
+          ? 'text-emerald-700 dark:text-emerald-400'
+          : 'text-amber-700 dark:text-amber-400'
       }`}
     >
       {d > 0 ? '+' : ''}
@@ -97,7 +93,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
 
   if (loading && countries.length === 0) {
     return (
-      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-[#0D1E19]">
+      <div className="nb-card flex min-h-[360px] flex-col items-center justify-center text-center">
         <Loader2 className="h-8 w-8 animate-spin text-emerald-600 dark:text-emerald-400" />
         <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
           Loading country data…
@@ -122,6 +118,15 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
   const ranked = [...countries].sort((x, y) => needIndex(y) - needIndex(x));
   const funded = avgLoan > 0 ? Math.floor(budget / avgLoan) : 0;
   const co2 = funded * co2PerBiz;
+
+  const tooltipStyle = {
+    borderRadius: '12px',
+    border: `1px solid ${isDark ? '#1e3a32' : '#e2e8f0'}`,
+    backgroundColor: isDark ? '#0B1915' : '#ffffff',
+    color: isDark ? '#f1f5f9' : '#0f172a',
+    fontSize: '12px'
+  };
+
   const selectCls =
     'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200';
 
@@ -141,7 +146,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
       accent: 'border-t-teal-500'
     },
     {
-      label: 'Climate risk (0-100)',
+      label: 'Climate risk (0–100)',
       value: A.climate_vulnerability_index.toFixed(1),
       icon: CloudRain,
       color: 'text-rose-600 dark:text-rose-400',
@@ -149,108 +154,107 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
     }
   ];
 
-  const tooltipStyle = {
-    borderRadius: '12px',
-    border: `1px solid ${isDark ? '#1e3a32' : '#e2e8f0'}`,
-    backgroundColor: isDark ? '#0B1915' : '#ffffff',
-    color: isDark ? '#f1f5f9' : '#0f172a',
-    fontSize: '12px'
-  };
-
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19] sm:p-6">
-        <div className="flex flex-wrap gap-2">
-          {countries.map((c) => (
-            <button
-              key={c.country_code}
-              type="button"
-              onClick={() => setCodeA(c.country_code)}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
-                c.country_code === A.country_code
-                  ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-600'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200 dark:hover:border-emerald-600'
-              }`}
-            >
-              {short(c)}
-            </button>
-          ))}
+    <div className="space-y-8">
+
+      {/* ── Country selector + KPIs ── */}
+      <section className="nb-card space-y-6">
+        {/* Country pills */}
+        <div>
+          <p className="nb-section-label mb-3">Select a country to explore</p>
+          <div className="flex flex-wrap gap-2">
+            {countries.map((c) => (
+              <button
+                key={c.country_code}
+                type="button"
+                onClick={() => setCodeA(c.country_code)}
+                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+                  c.country_code === A.country_code
+                    ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-600'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200 dark:hover:border-emerald-600'
+                }`}
+              >
+                {short(c)}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* KPI cards */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {kpis.map((k) => {
             const Icon = k.icon;
             return (
               <div
                 key={k.label}
-                className={`rounded-2xl border border-slate-200/80 border-t-4 ${k.accent} bg-slate-50/70 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/70 dark:bg-[#091814]`}
+                className={`rounded-2xl border border-slate-200/80 border-t-4 ${k.accent} bg-slate-50/70 p-4 dark:border-slate-700/70 dark:bg-[#091814]`}
               >
                 <div className="flex items-start justify-between gap-2 text-slate-500 dark:text-slate-400">
-                  <span className="text-xs font-semibold">{k.label}</span>
+                  <span className="text-xs font-semibold leading-snug">{k.label}</span>
                   <Icon className={`h-4 w-4 shrink-0 ${k.color}`} />
                 </div>
-                <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+                <div className="mt-3 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                   {k.value}
                 </div>
               </div>
             );
           })}
-          <div className="rounded-2xl border border-emerald-200 border-t-4 border-t-emerald-500 bg-emerald-50/70 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-emerald-800/70 dark:bg-emerald-950/40">
+          {/* GreenFi card */}
+          <div className="rounded-2xl border border-emerald-200 border-t-4 border-t-emerald-500 bg-emerald-50/70 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/40">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
                 GreenFi Readiness
               </span>
-              <span
-                className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${tierA.color}`}
-              >
+              <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${tierA.color}`}>
                 {tierA.label}
               </span>
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-emerald-900 dark:text-emerald-300">
+            <div className="mt-3 text-2xl font-extrabold text-emerald-900 dark:text-emerald-300 tabular-nums">
               {A.green_readiness_score.toFixed(1)}
             </div>
-            <p className="mt-1 text-[11px] text-emerald-800 dark:text-emerald-400">
+            <p className="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400">
               How ready this market is for green finance
             </p>
           </div>
         </div>
 
-        <div className="mt-4 flex items-start gap-3 rounded-xl bg-[#0B1F1A] p-4 text-white ring-1 ring-emerald-500/20">
+        {/* Opportunity brief */}
+        <div className="flex items-start gap-3 rounded-xl bg-[#0B1F1A] p-4 text-white ring-1 ring-emerald-500/20">
           <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
-          <div className="text-xs sm:text-sm">
+          <p className="text-sm leading-relaxed">
             <span className="font-bold text-emerald-300">Opportunity brief — {A.country}: </span>
             {A.findex_insights}
-          </div>
+          </p>
         </div>
       </section>
 
-      {/* What Drives Financial Access & Sustainable Finance (Track 2 Objective) */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19] sm:p-6">
+      {/* ── Access drivers ── */}
+      <section className="nb-card space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              What drives financial access &amp; green readiness
+              What drives financial access & green readiness
             </h3>
           </div>
           <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800">
-            Global Findex 2025 Feature Weights
+            Global Findex 2024 Feature Weights
           </span>
         </div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Key factors shaping formal credit qualification and sustainable investment readiness across markets.
         </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           {ACCESS_DRIVERS.map((d) => (
             <div
               key={d.factor}
-              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-[#0B1915]"
+              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-[#0B1915]"
             >
               <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-slate-100">
                 <span>{d.factor}</span>
                 <span className="text-emerald-700 dark:text-emerald-400">{d.weight}%</span>
               </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500"
                   style={{ width: `${d.weight * 2.5}%` }}
@@ -262,8 +266,8 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
         </div>
       </section>
 
-      {/* Head-to-head */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19] sm:p-6">
+      {/* ── Compare two countries ── */}
+      <section className="nb-card space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Scale className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -274,31 +278,25 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
           <div className="flex items-center gap-2 text-xs">
             <select value={codeA} onChange={(e) => setCodeA(e.target.value)} className={selectCls}>
               {countries.map((c) => (
-                <option key={c.country_code} value={c.country_code}>
-                  {short(c)}
-                </option>
+                <option key={c.country_code} value={c.country_code}>{short(c)}</option>
               ))}
             </select>
-            <span className="text-slate-400">vs</span>
+            <span className="text-slate-400 font-semibold">vs</span>
             <select value={codeB} onChange={(e) => setCodeB(e.target.value)} className={selectCls}>
               {countries.map((c) => (
-                <option key={c.country_code} value={c.country_code}>
-                  {short(c)}
-                </option>
+                <option key={c.country_code} value={c.country_code}>{short(c)}</option>
               ))}
             </select>
           </div>
         </div>
-        <div className="mt-4 overflow-x-auto">
+        <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                <th className="py-2 font-semibold">Measure</th>
-                <th className="py-2 font-semibold">{short(A)}</th>
-                <th className="py-2 font-semibold">{short(B)}</th>
-                <th className="py-2 font-semibold">
-                  Gap ({short(A)} − {short(B)})
-                </th>
+                <th className="py-2.5 font-semibold">Measure</th>
+                <th className="py-2.5 font-semibold">{short(A)}</th>
+                <th className="py-2.5 font-semibold">{short(B)}</th>
+                <th className="py-2.5 font-semibold">Gap ({short(A)} − {short(B)})</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -310,10 +308,10 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                 ['Capital deployment score', 'capital_deployment_score', true]
               ].map(([label, key, hib]) => (
                 <tr key={key}>
-                  <td className="py-2.5 font-medium text-slate-700 dark:text-slate-300">{label}</td>
-                  <td className="py-2.5 text-slate-900 dark:text-white">{A[key].toFixed(1)}</td>
-                  <td className="py-2.5 text-slate-900 dark:text-white">{B[key].toFixed(1)}</td>
-                  <td className="py-2.5">
+                  <td className="py-3 font-medium text-slate-700 dark:text-slate-300">{label}</td>
+                  <td className="py-3 text-slate-900 dark:text-white tabular-nums">{A[key].toFixed(1)}</td>
+                  <td className="py-3 text-slate-900 dark:text-white tabular-nums">{B[key].toFixed(1)}</td>
+                  <td className="py-3">
                     <Delta a={A[key]} b={B[key]} higherIsBetter={hib} />
                   </td>
                 </tr>
@@ -323,12 +321,12 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
         </div>
       </section>
 
-      {/* Charts */}
+      {/* ── Charts ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {[
           {
             title: 'Account access vs. climate risk',
-            note: 'Low access plus high climate risk = where green funding is needed most.',
+            note: 'Low access + high climate risk = where green funding is needed most.',
             bars: [
               ['inclusion', 'Account access (%)', '#10b981'],
               ['climateRisk', 'Climate risk', '#f59e0b']
@@ -344,24 +342,17 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
             ]
           }
         ].map((chart) => (
-          <div
-            key={chart.title}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19]"
-          >
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">{chart.title}</h3>
-            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">{chart.note}</p>
+          <div key={chart.title} className="nb-card space-y-3">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{chart.title}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{chart.note}</p>
+            </div>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e3a32' : '#e2e8f0'} />
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#475569' }}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#475569' }}
-                  />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#475569' }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#475569' }} />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
                   {chart.bars.map(([key, name, fill]) => (
@@ -374,25 +365,29 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
         ))}
       </div>
 
-      {/* Funding calculator */}
-      <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900/60 dark:bg-[#0D1E19] sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Calculator className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            Funding impact calculator
-          </h3>
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
-            Illustrative estimate
-          </span>
+      {/* ── Funding calculator ── */}
+      <section className="nb-card space-y-5">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Calculator className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Funding impact calculator
+            </h3>
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
+              Illustrative estimate
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            For lenders and NGOs: see roughly how many green businesses a budget could back. Change
+            the assumptions to match your own.
+          </p>
         </div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          For lenders and NGOs: see roughly how many green businesses a budget could back. Change
-          the assumptions to match your own.
-        </p>
-        <div className="mt-4 grid gap-5 lg:grid-cols-2">
-          <div className="space-y-4">
-            <div>
-              <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-5">
+            {/* Budget slider */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <span>Funding budget</span>
                 <span className="text-emerald-700 dark:text-emerald-400">
                   {formatUsd(budget)} • ≈ {formatLocalFromUsd(budget, A.country)}
@@ -405,89 +400,83 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                 step="10000"
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
-                className="w-full"
+                className="w-full cursor-pointer"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <label className="font-semibold text-slate-700 dark:text-slate-300">
-                Average loan size (USD)
+
+            <div className="grid grid-cols-2 gap-4 text-xs">
+              <label className="space-y-1.5 font-semibold text-slate-700 dark:text-slate-300">
+                <span>Avg loan size (USD)</span>
                 <input
                   type="number"
                   min="500"
                   step="500"
                   value={avgLoan}
                   onChange={(e) => setAvgLoan(Math.max(500, Number(e.target.value) || 500))}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-100"
+                  className="nb-input mt-1 text-sm"
                 />
               </label>
-              <label className="font-semibold text-slate-700 dark:text-slate-300">
-                CO₂ avoided per business (t/yr)
+              <label className="space-y-1.5 font-semibold text-slate-700 dark:text-slate-300">
+                <span>CO₂ avoided / biz (t/yr)</span>
                 <input
                   type="number"
                   min="0"
                   step="1"
                   value={co2PerBiz}
                   onChange={(e) => setCo2PerBiz(Math.max(0, Number(e.target.value) || 0))}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-100"
+                  className="nb-input mt-1 text-sm"
                 />
               </label>
             </div>
           </div>
+
           <div className="grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200 dark:bg-emerald-950/50 dark:ring-emerald-800/70">
-              <div className="text-3xl font-extrabold text-emerald-800 dark:text-emerald-300">
+            <div className="rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200 dark:bg-emerald-950/50 dark:ring-emerald-800/70">
+              <div className="text-3xl font-extrabold text-emerald-800 dark:text-emerald-300 tabular-nums">
                 {funded}
               </div>
-              <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+              <div className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-200">
                 businesses funded
               </div>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200 dark:bg-[#0B1915] dark:ring-slate-700">
-              <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
+            <div className="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200 dark:bg-[#0B1915] dark:ring-slate-700">
+              <div className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                 {co2.toLocaleString()}
               </div>
-              <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                tonnes CO₂ avoided / year
+              <div className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                tonnes CO₂ avoided / yr
               </div>
             </div>
-            <p className="col-span-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="col-span-2 text-[11px] text-slate-400 dark:text-slate-500">
               Estimate = budget ÷ average loan; CO₂ = businesses × your assumption. Not a forecast.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Ranking */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19] sm:p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+      {/* ── Ranking table ── */}
+      <section className="nb-card space-y-4">
+        <div className="flex items-start gap-2">
+          <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               Where funding is needed most
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Funding need = average of climate risk and the share of adults without an account.
+              Click a row to select that country above.
             </p>
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                {[
-                  'Rank',
-                  'Country',
-                  'Funding need',
-                  'GreenFi tier',
-                  'Account access',
-                  'Digital pay',
-                  'Climate risk',
-                  'GreenFi index'
-                ].map((h) => (
-                  <th key={h} className="py-2.5 pr-4 font-semibold">
-                    {h}
-                  </th>
-                ))}
+              <tr className="border-b border-slate-200 text-slate-400 dark:border-slate-800 dark:text-slate-500">
+                {['Rank', 'Country', 'Need', 'GreenFi tier', 'Account %', 'Digital %', 'Climate risk', 'GreenFi'].map(
+                  (h) => (
+                    <th key={h} className="py-3 pr-4 font-semibold tracking-wide">{h}</th>
+                  )
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -497,34 +486,30 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                   <tr
                     key={c.country_code}
                     onClick={() => setCodeA(c.country_code)}
-                    className="cursor-pointer transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30"
+                    className="cursor-pointer transition-colors hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30"
                   >
-                    <td className="py-3 pr-4 font-bold text-slate-700 dark:text-slate-300">
-                      #{i + 1}
-                    </td>
+                    <td className="py-3 pr-4 font-bold text-slate-500 dark:text-slate-400">#{i + 1}</td>
                     <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-white">
                       {getCountryProfile(c.country).label}
                     </td>
-                    <td className="py-3 pr-4 font-extrabold text-slate-900 dark:text-white">
+                    <td className="py-3 pr-4 font-extrabold text-slate-900 dark:text-white tabular-nums">
                       {needIndex(c)}
                     </td>
                     <td className="py-3 pr-4">
-                      <span
-                        className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${t.color}`}
-                      >
+                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${t.color}`}>
                         {t.label}
                       </span>
                     </td>
-                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300">
+                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300 tabular-nums">
                       {c.financial_inclusion_pct.toFixed(1)}%
                     </td>
-                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300">
+                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300 tabular-nums">
                       {c.digital_payment_adoption_pct.toFixed(1)}%
                     </td>
-                    <td className="py-3 pr-4 font-medium text-amber-700 dark:text-amber-400">
+                    <td className="py-3 pr-4 font-medium text-amber-700 dark:text-amber-400 tabular-nums">
                       {c.climate_vulnerability_index.toFixed(1)}
                     </td>
-                    <td className="py-3 font-bold text-emerald-700 dark:text-emerald-400">
+                    <td className="py-3 font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                       {c.green_readiness_score.toFixed(1)}
                     </td>
                   </tr>

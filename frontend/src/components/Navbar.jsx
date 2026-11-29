@@ -11,39 +11,22 @@ import {
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
-  { id: 'assess', label: 'Check My Score', short: 'Score', audience: 'Businesses & individuals', icon: Calculator },
-  { id: 'history', label: 'My Progress', short: 'Progress', audience: 'Your saved results', icon: History },
-  { id: 'radar', label: 'Country Radar', short: 'Radar', audience: 'Lenders & NGOs', icon: Globe2 },
-  { id: 'directory', label: 'Green Directory', short: 'Directory', audience: 'Public directory', icon: ShieldCheck }
+  { id: 'assess', label: 'Check My Score', short: 'Score', icon: Calculator },
+  { id: 'history', label: 'My Progress', short: 'Progress', icon: History },
+  { id: 'radar', label: 'Country Radar', short: 'Radar', icon: Globe2 },
+  { id: 'directory', label: 'Green Directory', short: 'Directory', icon: ShieldCheck }
 ];
 
 const THEME_OPTIONS = [
-  { id: 'light', label: 'Light', icon: Sun },
-  { id: 'dark', label: 'Dark', icon: Moon },
-  { id: 'auto', label: 'Auto', icon: Monitor }
+  { id: 'light', icon: Sun, label: 'Light' },
+  { id: 'dark', icon: Moon, label: 'Dark' },
+  { id: 'auto', icon: Monitor, label: 'Auto' }
 ];
-
-function StatusDot({ apiStatus, compact = false }) {
-  const map = {
-    online: { dot: 'bg-emerald-400', text: 'System online' },
-    waking: { dot: 'bg-amber-400 animate-pulse', text: 'Connecting…' },
-    offline: { dot: 'bg-slate-400', text: 'Offline mode' }
-  };
-  const s = map[apiStatus.state] || map.waking;
-  return (
-    <span className="inline-flex items-center gap-2 text-xs text-slate-300">
-      <span className={`h-2 w-2 rounded-full ${s.dot}`} />
-      {!compact && <span>{s.text}</span>}
-    </span>
-  );
-}
 
 function ThemeToggle({ theme, setTheme, compact = false }) {
   return (
     <div
-      className={`inline-flex items-center rounded-xl bg-white/10 p-0.5 ring-1 ring-white/10 ${
-        compact ? '' : 'w-full'
-      }`}
+      className={`inline-flex items-center rounded-xl bg-white/10 p-0.5 ring-1 ring-white/10 ${compact ? '' : 'w-full'}`}
       role="group"
       aria-label="Theme mode"
     >
@@ -74,21 +57,27 @@ function ThemeToggle({ theme, setTheme, compact = false }) {
 }
 
 export default function Navbar({ activeTab, onTabChange, apiStatus, counts, theme, setTheme }) {
+  const statusColor =
+    apiStatus?.state === 'online' ? 'bg-emerald-400' :
+    apiStatus?.state === 'offline' ? 'bg-slate-400' : 'bg-amber-400 animate-pulse';
+
   return (
     <>
-      {/* Desktop / Tablet Sidebar (md and up — fits 960px laptops cleanly) */}
+      {/* ── Desktop sidebar ── */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-emerald-950/60 bg-[#0B1F1A] text-slate-200 md:flex xl:w-64">
+        {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-6">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/30">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/30">
             <Leaf className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-base font-bold leading-tight text-white">GreenBridge</div>
-            <div className="text-[11px] font-medium text-emerald-300">Finance • SDG 12</div>
+            <div className="text-base font-bold leading-tight tracking-tight text-white">GreenBridge</div>
+            <div className="text-[11px] font-medium text-emerald-400">Finance • SDG 12</div>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3" aria-label="Primary">
+        {/* Nav items */}
+        <nav className="flex-1 space-y-0.5 px-3" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -99,17 +88,14 @@ export default function Navbar({ activeTab, onTabChange, apiStatus, counts, them
                 onClick={() => onTabChange(item.id)}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
                   active
-                    ? 'bg-emerald-500/20 text-white ring-1 ring-emerald-400/30'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    ? 'bg-emerald-500/15 text-white ring-1 ring-emerald-400/25'
+                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-emerald-300' : 'text-slate-400'}`} />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">{item.label}</span>
-                  <span className="block truncate text-[11px] text-slate-400">{item.audience}</span>
-                </span>
+                <Icon className={`h-4.5 w-4.5 h-5 w-5 shrink-0 ${active ? 'text-emerald-300' : ''}`} />
+                <span className="text-sm font-semibold">{item.label}</span>
                 {counts[item.id] > 0 && (
-                  <span className="rounded-full bg-emerald-400 px-2 py-0.5 text-[11px] font-bold text-slate-950">
+                  <span className="ml-auto rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-bold text-slate-950">
                     {counts[item.id]}
                   </span>
                 )}
@@ -118,32 +104,35 @@ export default function Navbar({ activeTab, onTabChange, apiStatus, counts, them
           })}
         </nav>
 
+        {/* Footer strip */}
         <div className="space-y-3 border-t border-white/10 px-4 py-4">
           <ThemeToggle theme={theme} setTheme={setTheme} />
-          <div className="flex items-center justify-between px-1">
-            <StatusDot apiStatus={apiStatus} />
+          <div className="flex items-center gap-2 px-1">
+            <span className={`h-2 w-2 rounded-full ${statusColor}`} />
+            <span className="text-xs text-slate-400">
+              {apiStatus?.state === 'online' ? 'System online'
+                : apiStatus?.state === 'offline' ? 'Offline mode'
+                : 'Connecting…'}
+            </span>
           </div>
-          <p className="px-1 text-[10px] leading-snug text-slate-400">
+          <p className="px-1 text-[10px] leading-snug text-slate-500">
             10Alytics Global Hackathon 2026 • Team 250
           </p>
         </div>
       </aside>
 
-      {/* Mobile Top Bar (< md) */}
+      {/* ── Mobile top bar ── */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-emerald-950/60 bg-[#0B1F1A] px-4 py-3 text-white shadow-sm md:hidden">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-slate-950">
             <Leaf className="h-4 w-4" />
           </div>
-          <span className="text-sm font-bold tracking-tight text-white">GreenBridge</span>
+          <span className="text-sm font-bold tracking-tight">GreenBridge</span>
         </div>
-        <div className="flex items-center gap-2.5">
-          <ThemeToggle theme={theme} setTheme={setTheme} compact />
-          <StatusDot apiStatus={apiStatus} compact />
-        </div>
+        <ThemeToggle theme={theme} setTheme={setTheme} compact />
       </header>
 
-      {/* Mobile Bottom Navigation Bar (< md) */}
+      {/* ── Mobile bottom nav ── */}
       <nav
         className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1F1A]/95 md:hidden"
         aria-label="Mobile"
@@ -157,16 +146,14 @@ export default function Navbar({ activeTab, onTabChange, apiStatus, counts, them
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${
-                  active
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-slate-500 dark:text-slate-400'
+                className={`flex flex-col items-center gap-1 py-3 text-[11px] font-semibold transition-colors ${
+                  active ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <span className="relative">
                   <Icon className="h-5 w-5" />
                   {counts[item.id] > 0 && (
-                    <span className="absolute -right-3 -top-1.5 rounded-full bg-emerald-600 px-1.5 text-[10px] font-bold text-white dark:bg-emerald-500 dark:text-slate-950">
+                    <span className="absolute -right-3 -top-1.5 rounded-full bg-emerald-600 px-1.5 text-[10px] font-bold text-white dark:bg-emerald-500">
                       {counts[item.id]}
                     </span>
                   )}

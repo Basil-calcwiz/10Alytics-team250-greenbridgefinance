@@ -66,49 +66,51 @@ export default function DirectoryScreen({
     setMode(m);
     setSent(false);
   };
-  const selectCls =
-    'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200';
+
+  const filterSelectCls =
+    'nb-select text-xs';
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19]">
+      {/* Filter bar */}
+      <div className="nb-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="max-w-xl text-xs text-slate-500 dark:text-slate-400">
-            Businesses and individuals that were scored by GreenBridge and chose to be listed. Find
-            trusted, low-waste places to spend and support.
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Businesses scored by GreenBridge that chose to be publicly listed.
           </p>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={onGetListed}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="nb-btn-primary flex items-center gap-1.5 text-xs"
             >
               <PlusCircle className="h-4 w-4" /> Get listed
             </button>
             <button
               type="button"
               onClick={onRefresh}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200 dark:hover:border-emerald-600"
+              className="nb-btn-secondary text-xs"
             >
               Refresh
             </button>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {/* Search */}
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name or impact…"
-              className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-100"
+              className="nb-input pl-9 text-xs"
             />
           </div>
           <select
             value={countryFilter}
             onChange={(e) => setCountryFilter(e.target.value)}
-            className={selectCls}
+            className={filterSelectCls}
           >
             {countries.map((c) => (
               <option key={c} value={c}>
@@ -119,7 +121,7 @@ export default function DirectoryScreen({
           <select
             value={sectorFilter}
             onChange={(e) => setSectorFilter(e.target.value)}
-            className={selectCls}
+            className={filterSelectCls}
           >
             {sectors.map((s) => (
               <option key={s} value={s}>
@@ -130,34 +132,36 @@ export default function DirectoryScreen({
           <select
             value={minGreen}
             onChange={(e) => setMinGreen(Number(e.target.value))}
-            className={selectCls}
+            className={filterSelectCls}
           >
             <option value={0}>Any eco score</option>
-            <option value={70}>Eco score 70+</option>
-            <option value={80}>Eco score 80+</option>
-            <option value={90}>Eco score 90+</option>
+            <option value={70}>Eco 70+</option>
+            <option value={80}>Eco 80+</option>
+            <option value={90}>Eco 90+</option>
           </select>
         </div>
-        <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
           <input
             type="checkbox"
             checked={savedOnly}
             onChange={(e) => setSavedOnly(e.target.checked)}
             className="h-4 w-4 rounded border-slate-300 text-emerald-600"
           />
-          Show only my saved ({bookmarks.length})
+          Show saved only ({bookmarks.length})
         </label>
-      </section>
+      </div>
 
+      {/* Grid / states */}
       {loading && businesses.length === 0 ? (
-        <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-[#0D1E19]">
+        <div className="nb-card flex min-h-[240px] flex-col items-center justify-center text-center">
           <Loader2 className="h-8 w-8 animate-spin text-emerald-600 dark:text-emerald-400" />
           <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
             Loading verified businesses…
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0D1E19]">
+        <div className="nb-card flex min-h-[200px] flex-col items-center justify-center text-center">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
             Nothing matches these filters.
           </p>
@@ -170,7 +174,7 @@ export default function DirectoryScreen({
               setQuery('');
               setSavedOnly(false);
             }}
-            className="mt-3 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white"
+            className="mt-3 nb-btn-primary text-xs"
           >
             Reset filters
           </button>
@@ -183,13 +187,14 @@ export default function DirectoryScreen({
             return (
               <article
                 key={b.id}
-                className="flex flex-col justify-between rounded-2xl border border-emerald-950/10 border-t-4 border-t-emerald-500 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg dark:border-emerald-500/20 dark:border-t-emerald-400 dark:bg-[#0D201B] dark:hover:border-emerald-500/50"
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 border-t-4 border-t-emerald-500 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:border-t-emerald-400 dark:bg-[#0D201B]"
               >
-                <div>
+                <div className="space-y-3">
+                  {/* Header */}
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        <MapPin className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />{' '}
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                        <MapPin className="h-3 w-3 text-emerald-500" />
                         {prof.label} • {b.user_type === 'Individual' ? 'Personal' : 'Business'}
                       </span>
                       <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
@@ -201,53 +206,55 @@ export default function DirectoryScreen({
                       type="button"
                       onClick={() => onToggleBookmark(b.id)}
                       aria-label={saved ? 'Remove from saved' : 'Save'}
-                      className="rounded-lg p-1.5 text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950"
+                      className="shrink-0 rounded-lg p-1.5 transition hover:bg-emerald-50 dark:hover:bg-emerald-950"
                     >
-                      {saved ? (
-                        <BookmarkCheck className="h-5 w-5" />
-                      ) : (
-                        <Bookmark className="h-5 w-5 text-slate-400" />
-                      )}
+                      {saved
+                        ? <BookmarkCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                        : <Bookmark className="h-5 w-5 text-slate-300 dark:text-slate-600" />}
                     </button>
                   </div>
-                  <div className="mt-4 grid grid-cols-2 gap-2.5">
-                    <div className="rounded-xl bg-emerald-50/70 p-2.5 text-center ring-1 ring-emerald-200/70 dark:bg-emerald-950/50 dark:ring-emerald-800/60">
-                      <div className="text-lg font-extrabold text-emerald-800 dark:text-emerald-300">
+
+                  {/* Score pills */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="rounded-xl bg-emerald-50 p-3 text-center ring-1 ring-emerald-200/60 dark:bg-emerald-950/40 dark:ring-emerald-800/50">
+                      <div className="text-xl font-extrabold text-emerald-800 dark:text-emerald-300 tabular-nums">
                         {b.green_score}
-                        <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                          /100
-                        </span>
+                        <span className="text-xs font-medium text-emerald-500 dark:text-emerald-500">/100</span>
                       </div>
-                      <div className="text-[11px] font-semibold text-emerald-900 dark:text-emerald-200">
+                      <div className="mt-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                         Eco-Savings
                       </div>
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-2.5 text-center ring-1 ring-slate-200/80 dark:bg-[#0B1915] dark:ring-slate-700/70">
-                      <div className="text-lg font-extrabold text-slate-900 dark:text-white">
+                    <div className="rounded-xl bg-slate-50 p-3 text-center ring-1 ring-slate-200/60 dark:bg-slate-800/40 dark:ring-slate-700/50">
+                      <div className="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                         {b.financial_score}
                         <span className="text-xs font-medium text-slate-400">/100</span>
                       </div>
-                      <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                      <div className="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         Loan Readiness
                       </div>
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:bg-[#0B1915] dark:text-slate-200">
-                    <Leaf className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+
+                  {/* Impact tag */}
+                  <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                    <Leaf className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                     <span className="truncate">{b.impact_tag}</span>
                   </div>
-                  <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-400">
-                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" />{' '}
-                    <span>
-                      {tierShort(b.financing_tier)} • {b.financing_tier}
-                    </span>
+
+                  {/* Tier */}
+                  <p className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                    {tierShort(b.financing_tier)} • {b.financing_tier}
                   </p>
                 </div>
+
+                {/* Actions */}
                 <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => open(b, 'offer')}
-                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
                   >
                     View profile
                   </button>
@@ -265,6 +272,7 @@ export default function DirectoryScreen({
         </div>
       )}
 
+      {/* Detail modal — logic unchanged */}
       {selected && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
@@ -295,30 +303,29 @@ export default function DirectoryScreen({
                 <X className="h-5 w-5" />
               </button>
             </div>
+
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-emerald-50 p-3 text-center dark:bg-emerald-950/60">
                 <div className="text-xl font-extrabold text-emerald-800 dark:text-emerald-300">
                   {selected.green_score}/100
                 </div>
-                <div className="text-xs text-emerald-900 dark:text-emerald-200">Eco-Savings</div>
+                <div className="text-xs text-emerald-700 dark:text-emerald-200">Eco-Savings</div>
               </div>
               <div className="rounded-xl bg-slate-100 p-3 text-center dark:bg-[#0B1915]">
                 <div className="text-xl font-extrabold text-slate-900 dark:text-white">
                   {selected.financial_score}/100
                 </div>
-                <div className="text-xs text-slate-700 dark:text-slate-300">Loan Readiness</div>
+                <div className="text-xs text-slate-600 dark:text-slate-300">Loan Readiness</div>
               </div>
             </div>
+
             <div className="mt-4 space-y-2 text-xs">
               <div className="rounded-xl bg-slate-50 p-3 dark:bg-[#0B1915]">
                 <strong className="text-slate-700 dark:text-slate-200">Impact: </strong>
-                <span className="text-emerald-800 dark:text-emerald-300">
-                  {selected.impact_tag}
-                </span>
+                <span className="text-emerald-800 dark:text-emerald-300">{selected.impact_tag}</span>
               </div>
               <div className="rounded-xl bg-slate-50 p-3 text-slate-700 dark:bg-[#0B1915] dark:text-slate-200">
-                <strong>Financing tier: </strong>
-                {selected.financing_tier}
+                <strong>Financing tier: </strong>{selected.financing_tier}
               </div>
               {selected.recommendations?.length > 0 && (
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-[#0B1915]">
@@ -334,6 +341,7 @@ export default function DirectoryScreen({
                 </div>
               )}
             </div>
+
             <div className="mt-5">
               {!sent ? (
                 <button
@@ -341,7 +349,7 @@ export default function DirectoryScreen({
                   onClick={() => setSent(true)}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                 >
-                  <Send className="h-4 w-4" />{' '}
+                  <Send className="h-4 w-4" />
                   {mode === 'offer' ? 'Support this business' : 'Request an introduction'}
                 </button>
               ) : (
