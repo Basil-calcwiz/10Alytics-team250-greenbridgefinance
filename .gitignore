@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+.ipynb_checkpoints/
+
+*.pkl
+*.joblib
+
+.env
+
+node_modules/
+
+data/raw/
+
+.DS_Store
