@@ -55,15 +55,17 @@ async function runSeed() {
         INSERT INTO country_analytics (
           country, country_code, region, financial_inclusion_pct,
           digital_payment_adoption_pct, climate_vulnerability_index,
-          green_readiness_score, capital_deployment_score, active_green_smes_count
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          green_readiness_score, capital_deployment_score, active_green_smes_count,
+          findex_insights
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         ON CONFLICT (country) DO UPDATE SET
           financial_inclusion_pct = EXCLUDED.financial_inclusion_pct,
           digital_payment_adoption_pct = EXCLUDED.digital_payment_adoption_pct,
           climate_vulnerability_index = EXCLUDED.climate_vulnerability_index,
           green_readiness_score = EXCLUDED.green_readiness_score,
           capital_deployment_score = EXCLUDED.capital_deployment_score,
-          active_green_smes_count = EXCLUDED.active_green_smes_count;
+          active_green_smes_count = EXCLUDED.active_green_smes_count,
+          findex_insights = EXCLUDED.findex_insights;
       `, [
         c.country,
         c.country_code,
@@ -73,7 +75,8 @@ async function runSeed() {
         c.climate_vulnerability_index,
         c.green_readiness_score,
         c.capital_deployment_score,
-        c.active_green_smes_count
+        c.active_green_smes_count,
+        c.findex_insights
       ]);
     }
     console.log(`✅ Seeded ${countryAnalyticsData.length} country benchmarks.`);

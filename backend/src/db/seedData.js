@@ -108,49 +108,49 @@ export const countryAnalyticsData = [
     country: "Nigeria",
     country_code: "NGA",
     region: "Sub-Saharan Africa",
-    financial_inclusion_pct: 45.3,
-    digital_payment_adoption_pct: 38.7,
+    financial_inclusion_pct: 60.9,
+    digital_payment_adoption_pct: 42.3,
     climate_vulnerability_index: 76.4,
-    green_readiness_score: 52.1,
+    green_readiness_score: 45.3,
     capital_deployment_score: 81.5,
     active_green_smes_count: 1420,
-    findex_insights: "High mobile money momentum; severe climate exposure in agro-zones creates prime opportunity for blended-finance green facilities."
+    findex_insights: "Global Findex 2024: 60.9% account ownership, 42.3% digital payments (GreenFi Score: 35.6 - Silver). Increase digital payment adoption and online service access."
   },
   {
     country: "Kenya",
     country_code: "KEN",
     region: "Sub-Saharan Africa",
-    financial_inclusion_pct: 79.2,
-    digital_payment_adoption_pct: 72.8,
+    financial_inclusion_pct: 89.4,
+    digital_payment_adoption_pct: 27.2,
     climate_vulnerability_index: 68.2,
-    green_readiness_score: 69.4,
+    green_readiness_score: 52.0,
     capital_deployment_score: 87.0,
     active_green_smes_count: 2150,
-    findex_insights: "Global leader in mobile financial inclusion (M-Pesa); vibrant off-grid solar and climate-smart agriculture ecosystem."
+    findex_insights: "Global Findex 2024: 89.4% account ownership, 32.4% mobile loan adoption (GreenFi Score: 41.5 - Silver). Promote mobile and digital financial products."
   },
   {
     country: "United Kingdom",
     country_code: "GBR",
     region: "Europe",
-    financial_inclusion_pct: 99.1,
+    financial_inclusion_pct: 99.4,
     digital_payment_adoption_pct: 96.4,
     climate_vulnerability_index: 24.1,
     green_readiness_score: 91.8,
     capital_deployment_score: 94.2,
     active_green_smes_count: 8900,
-    findex_insights: "Deep capital markets and stringent ESG reporting standards; high appetite for international green asset syndication."
+    findex_insights: "Global Findex 2024: 99.4% account ownership, 70.3% financial access score. Deep capital markets and ESG reporting standards for international green syndication."
   },
   {
     country: "Ghana",
     country_code: "GHA",
     region: "Sub-Saharan Africa",
-    financial_inclusion_pct: 68.2,
-    digital_payment_adoption_pct: 60.1,
+    financial_inclusion_pct: 79.9,
+    digital_payment_adoption_pct: 20.4,
     climate_vulnerability_index: 64.8,
-    green_readiness_score: 61.3,
+    green_readiness_score: 46.5,
     capital_deployment_score: 74.6,
     active_green_smes_count: 980,
-    findex_insights: "Rapid mobile interoperability adoption; growing SME green bond guidelines by Bank of Ghana."
+    findex_insights: "Global Findex 2024: 79.9% account ownership, 24.6% mobile loan adoption (GreenFi Score: 34.9 - Silver). Increase digital payment adoption and online service access."
   },
   {
     country: "Rwanda",
@@ -163,5 +163,41 @@ export const countryAnalyticsData = [
     capital_deployment_score: 83.9,
     active_green_smes_count: 730,
     findex_insights: "Leading regulatory ease of doing business; national climate fund (FONERWA) provides strong co-investment de-risking."
+  },
+  {
+    country: "South Africa",
+    country_code: "ZAF",
+    region: "Sub-Saharan Africa",
+    financial_inclusion_pct: 79.3,
+    digital_payment_adoption_pct: 53.7,
+    climate_vulnerability_index: 54.6,
+    green_readiness_score: 57.8,
+    capital_deployment_score: 84.5,
+    active_green_smes_count: 3100,
+    findex_insights: "Global Findex 2024: 79.3% account ownership, 53.7% digital payments (GreenFi Score: 48.0 - Silver). Ready for sustainable finance opportunities."
+  },
+  {
+    country: "Brazil",
+    country_code: "BRA",
+    region: "Latin America",
+    financial_inclusion_pct: 85.2,
+    digital_payment_adoption_pct: 64.1,
+    climate_vulnerability_index: 48.9,
+    green_readiness_score: 68.9,
+    capital_deployment_score: 89.1,
+    active_green_smes_count: 4200,
+    findex_insights: "Global Findex 2024: 85.2% account ownership, 64.1% digital payments (GreenFi Score: 56.8 - Gold). Ready for sustainable finance opportunities."
+  },
+  {
+    country: "India",
+    country_code: "IND",
+    region: "South Asia",
+    financial_inclusion_pct: 88.7,
+    digital_payment_adoption_pct: 28.6,
+    climate_vulnerability_index: 62.5,
+    green_readiness_score: 63.9,
+    capital_deployment_score: 85.4,
+    active_green_smes_count: 6400,
+    findex_insights: "Global Findex 2024: 88.7% account ownership, 63.9% financial access score (GreenFi Score: 41.8 - Silver). Increase digital payment adoption and online service access."
   }
 ];

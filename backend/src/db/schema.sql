@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS country_analytics (
     green_readiness_score NUMERIC(5, 2) NOT NULL,
     capital_deployment_score NUMERIC(5, 2) NOT NULL,
     active_green_smes_count INTEGER NOT NULL DEFAULT 0,
+    findex_insights TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
