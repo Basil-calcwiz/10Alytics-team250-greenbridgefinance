@@ -34,7 +34,6 @@ function buildOffers(userType, tier) {
         partner: 'CleanGrid Micro-Finance (Sample Partner)',
         tag: 'Cut generator fuel',
         icon: Sun,
-        accent: 'border-t-emerald-500',
         apr,
         maxUsd: 2500,
         defaultLoanUsd: 900,
@@ -48,7 +47,6 @@ function buildOffers(userType, tier) {
         partner: 'GreenBridge Digital Credit Pool',
         tag: 'Lower interest rate',
         icon: Landmark,
-        accent: 'border-t-amber-500',
         apr: Number((apr + 1.0).toFixed(1)),
         maxUsd: 5000,
         defaultLoanUsd: 1500,
@@ -62,7 +60,6 @@ function buildOffers(userType, tier) {
         partner: 'Urban Eco-Upgrade Facility',
         tag: 'Energy-efficient gear',
         icon: Recycle,
-        accent: 'border-t-teal-500',
         apr: Number((apr + 0.5).toFixed(1)),
         maxUsd: 1800,
         defaultLoanUsd: 600,
@@ -80,7 +77,6 @@ function buildOffers(userType, tier) {
       partner: 'GreenBridge Clean-Energy Facility',
       tag: 'Top match for fuel cuts',
       icon: Sun,
-      accent: 'border-t-emerald-500',
       apr,
       maxUsd: 25000,
       defaultLoanUsd: 8000,
@@ -94,7 +90,6 @@ function buildOffers(userType, tier) {
       partner: 'Concessionary SME Impact Desk',
       tag: 'Cut spoilage & packaging',
       icon: Recycle,
-      accent: 'border-t-teal-500',
       apr: Number((apr + 1.0).toFixed(1)),
       maxUsd: 15000,
       defaultLoanUsd: 5000,
@@ -108,7 +103,6 @@ function buildOffers(userType, tier) {
       partner: 'SDG 12 Transition Fund (Sample)',
       tag: 'Blended finance',
       icon: Landmark,
-      accent: 'border-t-amber-500',
       apr: Number(Math.max(2.0, apr - 1.0).toFixed(1)),
       maxUsd: 12000,
       defaultLoanUsd: 4000,
@@ -144,7 +138,6 @@ export default function MatchedOffers({ result, assessedInputs }) {
   const country = result?.country || 'Nigeria';
   const prof = getCountryProfile(country);
 
-  // Monthly amortized repayment vs. conservative monthly fuel/waste savings
   const calc = useMemo(() => {
     const r = selectedOffer.apr / 100 / 12;
     const n = Math.max(6, months);
@@ -152,7 +145,6 @@ export default function MatchedOffers({ result, assessedInputs }) {
       r > 0 ? (loanUsd * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1) : loanUsd / n;
 
     const baseExp = Math.max(300, Number(assessedInputs?.monthly_expenses) || 1500);
-    // Conservative savings anchored to both business monthly expenses and upgrade size
     const estMonthlySavingsUsd = Math.round(
       Math.min(baseExp * 0.35, loanUsd * selectedOffer.savingsFactor)
     );
@@ -186,20 +178,20 @@ export default function MatchedOffers({ result, assessedInputs }) {
   };
 
   return (
-    <section className="animate-fade-up rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm transition-all dark:border-emerald-500/20 dark:bg-[#0D201B] sm:p-6">
+    <section className="rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+            <Sparkles className="h-4 w-4 text-[#3ecfbe]" />
+            <h4 className="font-cta text-sm font-semibold text-neutral-100">
               Matched Green Financing &amp; Upgrade Offers
             </h4>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800">
+            <span className="rounded-full border border-[#2A2B2A] bg-[#171817] px-2.5 py-0.5 text-[10px] font-medium text-neutral-400">
               Indicative Sample Terms
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Tailored for <strong>{result.user_type === 'Individual' ? 'Personal & Household' : 'Small Business'}</strong> ({tierShort(result.financing_tier)}). Select any offer below to check if it pays for itself.
+          <p className="mt-1 text-xs text-neutral-400">
+            Tailored for <strong className="font-semibold text-neutral-200">{result.user_type === 'Individual' ? 'Personal & Household' : 'Small Business'}</strong> ({tierShort(result.financing_tier)}). Select any offer below to check if it pays for itself.
           </p>
         </div>
       </div>
@@ -214,33 +206,33 @@ export default function MatchedOffers({ result, assessedInputs }) {
             <div
               key={offer.id}
               onClick={() => handleSelectOffer(offer)}
-              className={`group flex cursor-pointer flex-col justify-between rounded-2xl border border-t-4 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${offer.accent} ${
+              className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 ${
                 active
-                  ? 'border-emerald-500 bg-emerald-50/60 shadow-sm dark:border-emerald-500/80 dark:bg-emerald-950/50'
-                  : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-[#091814]'
+                  ? 'border-[#3ecfbe] bg-[#171817]'
+                  : 'border-[#2A2B2A] bg-[#171817] hover:border-[#3A3B3A]'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#2A2B2A] bg-[#1C1D1C] text-[#3ecfbe]">
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 dark:bg-amber-950/80 dark:text-amber-300">
+                  <span className="rounded-full border border-[#2A2B2A] bg-[#1C1D1C] px-2 py-0.5 text-[10px] font-medium text-neutral-300">
                     {offer.apr}% APR
                   </span>
                 </div>
-                <h5 className="mt-2.5 text-xs font-bold leading-snug text-slate-900 dark:text-white">
+                <h5 className="font-cta mt-3 text-xs font-semibold leading-snug text-neutral-100">
                   {offer.title}
                 </h5>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">
                   {offer.summary}
                 </p>
               </div>
 
-              <div className="mt-3 border-t border-slate-200/70 pt-2.5 dark:border-slate-800">
+              <div className="mt-4 border-t border-[#2A2B2A] pt-3">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-slate-500 dark:text-slate-400">Up to</span>
-                  <span className="font-bold text-slate-900 dark:text-slate-100">
+                  <span className="text-neutral-500">Up to</span>
+                  <span className="font-semibold text-neutral-200">
                     {formatLocalFromUsd(offer.maxUsd, country)}
                   </span>
                 </div>
@@ -253,10 +245,10 @@ export default function MatchedOffers({ result, assessedInputs }) {
                     setModalSaved(saved);
                     setContactNote('');
                   }}
-                  className={`mt-2 flex w-full items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+                  className={`font-cta mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-semibold ${
                     saved
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                      : 'bg-[#0B1F1A] text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500'
+                      ? 'border border-[#2A2B2A] bg-[#1C1D1C] text-neutral-300'
+                      : 'bg-[#3ecfbe] text-[#141514] hover:bg-[#35b8a9]'
                   }`}
                 >
                   {saved ? (
@@ -275,25 +267,25 @@ export default function MatchedOffers({ result, assessedInputs }) {
         })}
       </div>
 
-      {/* Interactive "Does This Loan Pay For Itself?" Calculator */}
-      <div className="mt-4 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 p-4 dark:border-emerald-800/50 dark:from-[#091A16] dark:via-[#0B1E19] dark:to-[#0A2220]">
+      {/* Interactive Calculator */}
+      <div className="mt-5 rounded-xl border border-[#2A2B2A] bg-[#171817] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Calculator className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-            <span className="text-xs font-bold text-slate-900 dark:text-white">
+            <Calculator className="h-4 w-4 text-[#3ecfbe]" />
+            <span className="font-cta text-xs font-semibold text-neutral-100">
               Preview Loan vs. Savings: {selectedOffer.title}
             </span>
           </div>
-          <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
+          <span className="text-[11px] font-medium text-neutral-400">
             {selectedOffer.apr}% indicative rate • {prof.currency}
           </span>
         </div>
 
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <div className="mb-1 flex justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+            <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-neutral-300">
               <span>Upgrade / Loan Amount</span>
-              <span className="text-emerald-700 dark:text-emerald-400">
+              <span className="font-semibold text-[#3ecfbe] tabular-nums">
                 {formatLocalFromUsd(loanUsd, country)} ({formatUsd(loanUsd)})
               </span>
             </div>
@@ -309,9 +301,9 @@ export default function MatchedOffers({ result, assessedInputs }) {
           </div>
 
           <div>
-            <div className="mb-1 flex justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+            <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-neutral-300">
               <span>Repayment Period</span>
-              <span className="text-emerald-700 dark:text-emerald-400">{months} months</span>
+              <span className="font-semibold text-[#3ecfbe] tabular-nums">{months} months</span>
             </div>
             <input
               type="range"
@@ -325,44 +317,40 @@ export default function MatchedOffers({ result, assessedInputs }) {
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-2.5 text-center sm:grid-cols-3">
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/80 dark:bg-[#0D201B] dark:ring-slate-800">
-            <div className="text-sm font-extrabold text-slate-900 dark:text-white">
+        <div className="mt-4 grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
+          <div className="rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-3">
+            <div className="font-cta text-sm font-bold text-neutral-100 tabular-nums">
               {formatLocalFromUsd(calc.monthlyRepaymentUsd, country)}
-              <span className="text-[10px] font-medium text-slate-400">/mo</span>
+              <span className="text-[10px] font-normal text-neutral-500">/mo</span>
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Est. Monthly Repayment
-            </div>
+            <div className="mt-0.5 text-[11px] text-neutral-400">Est. Monthly Repayment</div>
           </div>
 
-          <div className="rounded-xl bg-emerald-50 p-3 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:ring-emerald-800/70">
-            <div className="text-sm font-extrabold text-emerald-800 dark:text-emerald-300">
+          <div className="rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-3">
+            <div className="font-cta text-sm font-bold text-neutral-100 tabular-nums">
               {formatLocalFromUsd(calc.estMonthlySavingsUsd, country)}
-              <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                /mo
-              </span>
+              <span className="text-[10px] font-normal text-neutral-500">/mo</span>
             </div>
-            <div className="text-[11px] text-emerald-900 dark:text-emerald-200">
-              Est. Fuel &amp; Waste Saved
-            </div>
+            <div className="mt-0.5 text-[11px] text-neutral-400">Est. Fuel &amp; Waste Saved</div>
           </div>
 
           <div
-            className={`rounded-xl p-3 ring-1 ${
+            className={`rounded-xl border p-3 ${
               calc.netCashflowUsd >= 0
-                ? 'bg-[#0B1F1A] text-white ring-emerald-500/40'
-                : 'bg-amber-50 text-amber-950 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-800'
+                ? 'border-[#3ecfbe] bg-[#3ecfbe]/10'
+                : 'border-[#2A2B2A] bg-[#1C1D1C]'
             }`}
           >
-            <div className="flex items-center justify-center gap-1 text-sm font-extrabold">
-              <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
+            <div className={`font-cta flex items-center justify-center gap-1 text-sm font-bold tabular-nums ${
+              calc.netCashflowUsd >= 0 ? 'text-[#3ecfbe]' : 'text-neutral-300'
+            }`}>
+              <TrendingUp className="h-3.5 w-3.5" />
               <span>
                 {calc.netCashflowUsd >= 0 ? '+' : '−'}
                 {formatLocalFromUsd(Math.abs(calc.netCashflowUsd), country)}/mo
               </span>
             </div>
-            <div className="text-[11px] opacity-85">
+            <div className="mt-0.5 text-[11px] text-neutral-400">
               {calc.netCashflowUsd >= 0 ? 'Pays for itself + extra cash' : 'Net monthly out-of-pocket'}
             </div>
           </div>
@@ -372,27 +360,27 @@ export default function MatchedOffers({ result, assessedInputs }) {
       {/* Express Interest Modal */}
       {modalOffer && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           onClick={() => setModalOffer(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-emerald-900/60 dark:bg-[#0D201B]"
+            className="w-full max-w-md rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-3 border-b border-[#2A2B2A] pb-3">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <span className="font-cta text-[11px] font-semibold uppercase tracking-wider text-[#3ecfbe]">
                   Green Facility Pre-Match
                 </span>
-                <h4 className="mt-0.5 text-base font-bold text-slate-900 dark:text-white">
+                <h4 className="font-cta mt-0.5 text-base font-semibold text-neutral-100">
                   {modalOffer.title}
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{modalOffer.partner}</p>
+                <p className="text-xs text-neutral-400">{modalOffer.partner}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOffer(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-neutral-400 hover:bg-[#2A2B2A] hover:text-neutral-200"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -400,27 +388,27 @@ export default function MatchedOffers({ result, assessedInputs }) {
 
             {!modalSaved ? (
               <form onSubmit={handleConfirmInterest} className="mt-4 space-y-3 text-xs">
-                <div className="rounded-xl bg-slate-50 p-3 dark:bg-[#091814]">
-                  <div className="flex justify-between py-1">
-                    <span className="text-slate-500 dark:text-slate-400">Applicant</span>
-                    <strong className="text-slate-900 dark:text-white">{result.business_name}</strong>
+                <div className="rounded-xl border border-[#2A2B2A] bg-[#171817] p-3">
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-neutral-400">Applicant</span>
+                    <strong className="font-semibold text-neutral-100">{result.business_name}</strong>
                   </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-slate-500 dark:text-slate-400">Scores attached</span>
-                    <strong className="text-emerald-700 dark:text-emerald-400">
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-neutral-400">Scores attached</span>
+                    <strong className="font-semibold text-[#3ecfbe]">
                       Loan {result.financial_score} • Eco {result.green_score}
                     </strong>
                   </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-slate-500 dark:text-slate-400">Requested facility</span>
-                    <strong className="text-slate-900 dark:text-white">
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-neutral-400">Requested facility</span>
+                    <strong className="font-semibold text-neutral-100">
                       {formatLocalFromUsd(loanUsd, country)} ({months} mos @ {modalOffer.apr}%)
                     </strong>
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-700 dark:text-slate-300">
+                  <label className="mb-1.5 block font-medium text-neutral-300">
                     What upgrade will this fund? (optional)
                   </label>
                   <input
@@ -428,29 +416,26 @@ export default function MatchedOffers({ result, assessedInputs }) {
                     value={contactNote}
                     onChange={(e) => setContactNote(e.target.value)}
                     placeholder="e.g. 5kVA solar inverter to cut diesel costs"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#091814] dark:text-slate-100"
+                    className="w-full rounded-lg border border-[#2A2B2A] bg-[#141514] px-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-500 focus:border-[#3ecfbe] focus:outline-none"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-                >
+                <button type="submit" className="nb-btn-primary font-cta w-full">
                   Confirm Pre-Match Interest
                 </button>
-                <p className="text-center text-[11px] text-slate-400">
+                <p className="text-center text-[11px] text-neutral-500">
                   Demo mode: saves your interest locally without submitting a real loan application.
                 </p>
               </form>
             ) : (
               <div className="mt-4 space-y-3 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#3ecfbe]/30 bg-[#3ecfbe]/10 text-[#3ecfbe]">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                <p className="font-cta text-sm font-semibold text-neutral-100">
                   Pre-Match Interest Logged!
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
+                <p className="text-xs text-neutral-400">
                   In production, your verified GreenBridge score ({result.financial_score}/100 Loan,{' '}
                   {result.green_score}/100 Eco) would be shared directly with {modalOffer.partner} to
                   fast-track approval.
@@ -458,7 +443,7 @@ export default function MatchedOffers({ result, assessedInputs }) {
                 <button
                   type="button"
                   onClick={() => setModalOffer(null)}
-                  className="w-full rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-emerald-600"
+                  className="nb-btn-primary font-cta w-full"
                 >
                   Done
                 </button>

@@ -1,15 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Sparkles,
   CheckCircle2,
   ArrowRight,
   ArrowLeft,
-  Sliders,
   ShieldCheck,
   Loader2,
   TrendingUp,
-  Zap,
-  Award,
   RefreshCw,
   Printer,
   Eye
@@ -120,38 +116,32 @@ const WHAT_IF_ACTIONS = [
 ];
 
 /* ─── Step indicator ─── */
-function StepBar({ step, total = 3 }) {
+function StepBar({ step }) {
   const steps = [
     { n: 1, label: 'About you' },
     { n: 2, label: 'Financials' },
     { n: 3, label: 'Green habits' }
   ];
   return (
-    <div className="flex items-center gap-0 mb-8">
+    <div className="mb-8 flex items-center gap-0">
       {steps.map((s, i) => {
         const done = step > s.n;
         const active = step === s.n;
         return (
           <React.Fragment key={s.n}>
-            <div className="flex flex-col items-center gap-1.5 min-w-0">
+            <div className="flex min-w-0 flex-col items-center gap-1.5">
               <div
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition-all ${
-                  done
-                    ? 'bg-emerald-500 text-white'
-                    : active
-                    ? 'bg-emerald-700 text-white ring-4 ring-emerald-700/20'
-                    : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500'
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
+                  done || active
+                    ? 'bg-[#3ecfbe] text-[#141514]'
+                    : 'bg-[#2A2B2A] text-neutral-400'
                 }`}
               >
                 {done ? <CheckCircle2 className="h-4 w-4" /> : s.n}
               </div>
               <span
-                className={`text-[11px] font-semibold tracking-wide ${
-                  active
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : done
-                    ? 'text-emerald-500'
-                    : 'text-slate-400 dark:text-slate-500'
+                className={`font-cta text-[11px] font-medium tracking-wide ${
+                  active ? 'text-[#3ecfbe]' : done ? 'text-[#3ecfbe]/70' : 'text-neutral-500'
                 }`}
               >
                 {s.label}
@@ -159,8 +149,8 @@ function StepBar({ step, total = 3 }) {
             </div>
             {i < steps.length - 1 && (
               <div
-                className={`h-px flex-1 mx-3 mb-5 transition-all ${
-                  step > s.n ? 'bg-emerald-400' : 'bg-slate-200 dark:bg-slate-700'
+                className={`mx-3 mb-5 h-px flex-1 ${
+                  step > s.n ? 'bg-[#3ecfbe]/40' : 'bg-[#2A2B2A]'
                 }`}
               />
             )}
@@ -175,9 +165,9 @@ function StepBar({ step, total = 3 }) {
 function Field({ label, hint, children }) {
   return (
     <div className="space-y-1.5">
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-baseline justify-between gap-2">
         <label className="nb-field-label">{label}</label>
-        {hint && <span className="text-[11px] text-slate-400 dark:text-slate-500">{hint}</span>}
+        {hint && <span className="text-[11px] text-neutral-500">{hint}</span>}
       </div>
       {children}
     </div>
@@ -292,17 +282,17 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
     <div className="space-y-6">
       {/* Role toggle */}
       <div>
-        <p className="nb-section-label mb-3">I am a…</p>
-        <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <p className="nb-section-label mb-2.5">I am a…</p>
+        <div className="inline-flex rounded-lg border border-[#2A2B2A] bg-[#141514] p-1">
           {[['SME', 'Small Business'], ['Individual', 'Personal / Household']].map(([val, label]) => (
             <button
               key={val}
               type="button"
               onClick={() => changeRole(val)}
-              className={`rounded-lg px-5 py-2 text-sm font-semibold transition-all ${
+              className={`font-cta rounded-md px-4 py-1.5 text-sm font-medium ${
                 form.role === val
-                  ? 'bg-emerald-700 text-white shadow-sm dark:bg-emerald-600'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-[#3ecfbe] text-[#141514]'
+                  : 'text-neutral-400 hover:text-neutral-100'
               }`}
             >
               {label}
@@ -351,19 +341,19 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
       </div>
 
       {/* Country context hint */}
-      <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ring-1 ring-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-800/50">
-        <strong>{profile.label}:</strong> {profile.contextHint}.
+      <p className="rounded-xl border border-[#2A2B2A] bg-[#171817] px-4 py-3 text-sm text-neutral-400">
+        <strong className="font-semibold text-neutral-200">{profile.label}:</strong> {profile.contextHint}.
       </p>
 
       {/* Load example link */}
       <div className="flex flex-wrap items-center gap-2 pt-1">
-        <span className="text-xs text-slate-400 dark:text-slate-500">Load an example:</span>
+        <span className="text-xs text-neutral-500">Load an example:</span>
         {DEMO_PERSONAS.map((p) => (
           <button
             key={p.id}
             type="button"
             onClick={() => { setForm(formFromPayload(p.payload)); setErrorMsg(''); }}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-emerald-400 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-500 dark:hover:text-emerald-300"
+            className="rounded-lg border border-[#2A2B2A] bg-[#171817] px-3 py-1 text-xs font-medium text-neutral-400 hover:border-[#3ecfbe]/40 hover:text-[#3ecfbe]"
           >
             {p.title}
           </button>
@@ -376,7 +366,7 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
   const renderStep2 = () => (
     <div className="space-y-6">
       <p className="nb-section-label">
-        Enter amounts in <strong>{profile.currency}</strong> — we convert them automatically.
+        Enter amounts in <strong className="text-neutral-300">{profile.currency}</strong> — we convert them automatically.
       </p>
 
       {[
@@ -390,7 +380,7 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
           hint={`≈ ${formatUsd(localToUsd(form[key], form.country))} USD`}
         >
           <div className="relative">
-            <span className="pointer-events-none absolute left-4 top-3 text-sm font-medium text-slate-400">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-neutral-500">
               {profile.symbol.trim()}
             </span>
             <input
@@ -428,17 +418,17 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
         ['water_efficiency_score', L.water, '/100', 'Score your water-saving practices']
       ].map(([key, label, unit, desc]) => (
         <div key={key} className="space-y-2">
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <label className="nb-field-label">{label}</label>
-            <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-              {form[key]}<span className="text-sm font-semibold text-slate-400 ml-0.5">{unit}</span>
+            <span className="font-cta text-lg font-bold text-[#3ecfbe] tabular-nums">
+              {form[key]}<span className="ml-0.5 text-sm font-medium text-neutral-500">{unit}</span>
             </span>
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500">{desc}</p>
+          <p className="text-xs text-neutral-500">{desc}</p>
           <div className="relative">
-            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700" />
+            <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#2A2B2A]" />
             <div
-              className="absolute top-1/2 left-0 -translate-y-1/2 h-1.5 rounded-full bg-emerald-500 pointer-events-none"
+              className="pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#3ecfbe]"
               style={{ width: `${form[key]}%` }}
             />
             <input
@@ -447,31 +437,31 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
               max="100"
               value={form[key]}
               onChange={(e) => setField(key, Number(e.target.value))}
-              className="relative w-full cursor-pointer opacity-0 h-5 z-10"
+              className="relative z-10 h-5 w-full cursor-pointer opacity-0"
               aria-label={label}
             />
           </div>
-          <div className="flex justify-between text-[10px] font-medium text-slate-300 dark:text-slate-600">
+          <div className="flex justify-between text-[10px] font-medium text-neutral-600">
             <span>0</span><span>50</span><span>100</span>
           </div>
         </div>
       ))}
 
       {/* Carbon offset checkbox */}
-      <label className="flex cursor-pointer items-start gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 transition hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-emerald-600">
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#2A2B2A] bg-[#171817] px-4 py-3.5 hover:border-[#3ecfbe]/30">
         <input
           type="checkbox"
           checked={form.carbon_offset_active}
           onChange={(e) => setField('carbon_offset_active', e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#2A2B2A] accent-[#3ecfbe]"
         />
-        <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+        <span className="text-sm font-medium text-neutral-200">
           {L.offset}
         </span>
       </label>
 
       {errorMsg && (
-        <p className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-200 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-800/40">
+        <p className="rounded-lg border border-red-800/40 bg-red-950/40 px-4 py-2.5 text-sm font-medium text-red-300">
           {errorMsg}
         </p>
       )}
@@ -482,61 +472,70 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
   const renderResults = () => {
     if (!result) return null;
     const tier = result.financing_tier || '';
-    const tierColor =
-      tier.includes('Premium') ? 'text-emerald-600' :
-      tier.includes('Standard') ? 'text-blue-600' :
-      tier.includes('Emerging') ? 'text-amber-600' : 'text-slate-500';
 
     return (
-      <div className="mt-10 space-y-6 animate-fade-slide-up">
+      <div className="mt-10 space-y-6">
         {/* Divider */}
         <div className="flex items-center gap-4">
-          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-          <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+          <div className="h-px flex-1 bg-[#2A2B2A]" />
+          <span className="font-cta text-xs font-semibold uppercase tracking-widest text-[#3ecfbe]">
             Your Results
           </span>
-          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+          <div className="h-px flex-1 bg-[#2A2B2A]" />
         </div>
 
         {/* Score cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="nb-card text-center">
-            <div className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+          <div className="rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5 text-center">
+            <div className="font-cta text-3xl font-bold text-neutral-100 tabular-nums">
               {result.financial_score}
             </div>
-            <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mt-1 text-xs font-medium uppercase tracking-wider text-neutral-500">
               Loan Readiness
             </div>
           </div>
-          <div className="nb-card text-center">
-            <div className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <div className="rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5 text-center">
+            <div className="font-cta text-3xl font-bold text-[#3ecfbe] tabular-nums">
               {result.green_score}
             </div>
-            <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mt-1 text-xs font-medium uppercase tracking-wider text-neutral-500">
               Eco-Savings Score
             </div>
           </div>
-          <div className="nb-card text-center">
-            <div className={`text-lg font-extrabold leading-tight ${tierColor}`}>{tier}</div>
-            <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5 text-center">
+            <div className="font-cta text-lg font-bold leading-tight text-neutral-100">{tier}</div>
+            <div className="mt-1 text-xs font-medium uppercase tracking-wider text-neutral-500">
               Financing Tier
             </div>
           </div>
         </div>
 
         {/* Gauge */}
-        <div className="nb-card flex flex-col items-center gap-4">
-          <ScoreGauge financial={result.financial_score} green={result.green_score} />
-          <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
+          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+            <ScoreGauge
+              score={result.financial_score}
+              label="Loan Readiness"
+              sublabel="Financial & credit profile"
+              color="#737373"
+            />
+            <ScoreGauge
+              score={result.green_score}
+              label="Eco-Savings Score"
+              sublabel="Energy, waste & water"
+              color="#3ecfbe"
+            />
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
             {resultSource === 'fallback' && (
-              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300">
+              <span className="rounded-full border border-[#2A2B2A] bg-[#171817] px-3 py-1 text-xs font-medium text-neutral-400">
                 Offline estimate
               </span>
             )}
             {result.recommendations?.map((r, i) => (
               <span
                 key={i}
-                className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300"
+                className="rounded-full border border-[#2A2B2A] bg-[#171817] px-3 py-1 text-xs font-medium text-neutral-300"
               >
                 {r}
               </span>
@@ -545,19 +544,19 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
         </div>
 
         {/* Action buttons */}
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {!published ? (
             <button
               type="button"
               onClick={publish}
               disabled={publishing}
-              className="nb-btn-primary flex items-center gap-2"
+              className="nb-btn-primary font-cta"
             >
-              {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+              {publishing ? <Loader2 className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
               {publishing ? 'Publishing…' : 'Publish to Green Directory'}
             </button>
           ) : (
-            <span className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-800/40">
+            <span className="font-cta inline-flex items-center gap-2 rounded-lg border border-[#3ecfbe]/30 bg-[#3ecfbe]/10 px-4 py-2.5 text-sm font-medium text-[#3ecfbe]">
               <CheckCircle2 className="h-4 w-4" /> Published to Directory
             </span>
           )}
@@ -565,7 +564,7 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
             <button
               type="button"
               onClick={() => openReport(result.id)}
-              className="nb-btn-secondary flex items-center gap-2"
+              className="nb-btn-secondary"
             >
               <Printer className="h-4 w-4" /> Print Report
             </button>
@@ -573,17 +572,17 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
           <button
             type="button"
             onClick={() => { setResult(null); setStep(1); setSelectedBoosters([]); }}
-            className="nb-btn-secondary flex items-center gap-2"
+            className="nb-btn-secondary"
           >
             <RefreshCw className="h-4 w-4" /> Start over
           </button>
         </div>
 
         {/* What-if boosters */}
-        <div className="nb-card space-y-4">
+        <div className="space-y-4 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">What if I improved?</h3>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <h3 className="font-cta text-sm font-semibold text-neutral-100">What if I improved?</h3>
+            <p className="mt-0.5 text-xs text-neutral-400">
               Tick upgrades below to preview your improved score instantly.
             </p>
           </div>
@@ -594,12 +593,12 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
               return (
                 <label
                   key={a.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-all ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 ${
                     disabled
-                      ? 'cursor-not-allowed border-slate-100 bg-slate-50 opacity-50 dark:border-slate-800 dark:bg-slate-900'
+                      ? 'cursor-not-allowed border-[#2A2B2A] bg-[#171817] opacity-50'
                       : checked
-                      ? 'border-emerald-500 bg-emerald-50/60 dark:border-emerald-500 dark:bg-emerald-950/40'
-                      : 'border-slate-200 hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-emerald-600'
+                      ? 'border-[#3ecfbe] bg-[#3ecfbe]/5'
+                      : 'border-[#2A2B2A] bg-[#171817] hover:border-[#3A3B3A]'
                   }`}
                 >
                   <input
@@ -607,13 +606,13 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
                     disabled={disabled}
                     checked={checked}
                     onChange={() => toggleBooster(a.id)}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#2A2B2A] accent-[#3ecfbe]"
                   />
                   <div className="text-xs">
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                    <p className="font-semibold text-neutral-200">
                       {a.title} {disabled && '(already active)'}
                     </p>
-                    <p className="text-slate-500 dark:text-slate-400">{a.detail}</p>
+                    <p className="mt-0.5 text-neutral-500">{a.detail}</p>
                   </div>
                 </label>
               );
@@ -621,53 +620,53 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
           </div>
 
           {simulation && (
-            <div className="mt-2 rounded-xl bg-[#0B1F1A] p-4 text-white shadow-md ring-1 ring-emerald-500/30">
+            <div className="mt-2 rounded-xl border border-[#3ecfbe]/20 bg-[#171817] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+                <div className="font-cta flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#3ecfbe]">
                   <Eye className="h-4 w-4" /> Simulated Preview (Unsaved)
                 </div>
                 <button
                   type="button"
                   onClick={applyAndRescore}
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-xs font-bold text-slate-950 transition-colors hover:bg-emerald-300 disabled:opacity-60"
+                  className="font-cta inline-flex items-center gap-1.5 rounded-lg bg-[#3ecfbe] px-3 py-1.5 text-xs font-semibold text-[#141514] hover:bg-[#35b8a9] disabled:opacity-60"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" /> Apply & re-score
+                  <RefreshCw className="h-3.5 w-3.5" /> Apply &amp; re-score
                 </button>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3 text-center">
-                <div className="rounded-lg bg-white/10 p-3">
-                  <div className="text-2xl font-extrabold text-white tabular-nums">
+              <div className="mt-4 grid grid-cols-2 gap-3 text-center">
+                <div className="rounded-lg border border-[#2A2B2A] bg-[#1C1D1C] p-3">
+                  <div className="font-cta text-2xl font-bold text-neutral-100 tabular-nums">
                     {simulation.projected.financial_score}
-                    <span className="ml-1.5 text-xs font-bold text-emerald-300">
+                    <span className="ml-1.5 text-xs font-semibold text-neutral-400">
                       {simulation.finDelta >= 0 ? '+' : ''}{simulation.finDelta}
                     </span>
                   </div>
-                  <div className="text-[11px] text-emerald-100/80">Loan Readiness</div>
+                  <div className="mt-0.5 text-[11px] text-neutral-500">Loan Readiness</div>
                 </div>
-                <div className="rounded-lg bg-white/10 p-3">
-                  <div className="text-2xl font-extrabold text-white tabular-nums">
+                <div className="rounded-lg border border-[#2A2B2A] bg-[#1C1D1C] p-3">
+                  <div className="font-cta text-2xl font-bold text-[#3ecfbe] tabular-nums">
                     {simulation.projected.green_score}
-                    <span className="ml-1.5 text-xs font-bold text-emerald-300">
+                    <span className="ml-1.5 text-xs font-semibold text-[#3ecfbe]/60">
                       {simulation.greenDelta >= 0 ? '+' : ''}{simulation.greenDelta}
                     </span>
                   </div>
-                  <div className="text-[11px] text-emerald-100/80">Eco-Savings Score</div>
+                  <div className="mt-0.5 text-[11px] text-neutral-500">Eco-Savings Score</div>
                 </div>
               </div>
-              <div className="mt-3 rounded-lg bg-white/10 p-3 text-center text-sm font-bold text-emerald-100">
+              <div className="font-cta mt-3 rounded-lg border border-[#2A2B2A] bg-[#1C1D1C] p-3 text-center text-sm font-semibold text-neutral-100">
                 {simulation.tierChanged ? `${tierShort(result.financing_tier)} → ` : ''}
                 {simulation.projected.financing_tier}
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-emerald-100">
-                <TrendingUp className="h-4 w-4 text-emerald-300" />
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-400">
+                <TrendingUp className="h-4 w-4 text-[#3ecfbe]" />
                 <span>
                   Est. savings ≈{' '}
-                  <strong className="text-white">
+                  <strong className="text-[#3ecfbe]">
                     {formatLocalFromUsd(simulation.impact.monthlySavingsUsd, result.country)}
                   </strong>
                   /month •{' '}
-                  <strong className="text-white">
+                  <strong className="text-neutral-200">
                     {simulation.impact.monthlyCo2Kg.toLocaleString()} kg
                   </strong>{' '}
                   CO₂ avoided/month
@@ -687,22 +686,22 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
   return (
     <div className="mx-auto max-w-2xl space-y-0">
       {/* Wizard card */}
-      <div className="nb-card">
+      <div className="nb-card p-6">
         <StepBar step={step} />
 
-        <div className="animate-fade-slide-up">
+        <div>
           {step === 1 && renderStep1()}
           {step === 2 && renderStep2()}
           {step === 3 && renderStep3()}
         </div>
 
         {/* Navigation */}
-        <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-100 pt-6 dark:border-slate-800">
+        <div className="mt-8 flex items-center justify-between gap-3 border-t border-[#2A2B2A] pt-6">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => setStep((s) => s - 1)}
-              className="nb-btn-secondary flex items-center gap-2"
+              className="nb-btn-secondary"
             >
               <ArrowLeft className="h-4 w-4" /> Back
             </button>
@@ -721,7 +720,7 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
                 setErrorMsg('');
                 setStep((s) => s + 1);
               }}
-              className="nb-btn-primary flex items-center gap-2 ml-auto"
+              className="nb-btn-primary font-cta ml-auto"
             >
               Continue <ArrowRight className="h-4 w-4" />
             </button>
@@ -730,12 +729,12 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="nb-btn-primary flex items-center gap-2 ml-auto"
+              className="nb-btn-primary font-cta ml-auto"
             >
               {submitting ? (
-                <><Loader2 className="h-4 w-4 animate-spin" /> Scoring…</>
+                <><Loader2 className="h-4 w-4" /> Scoring…</>
               ) : (
-                <><Zap className="h-4 w-4" /> Get My Score</>
+                <>Get My Score <ArrowRight className="h-4 w-4" /></>
               )}
             </button>
           )}
@@ -743,7 +742,7 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
 
         {/* Step 1 inline error */}
         {errorMsg && step !== 3 && (
-          <p className="mt-3 rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-200 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-800/40">
+          <p className="mt-3 rounded-lg border border-red-800/40 bg-red-950/40 px-4 py-2.5 text-sm font-medium text-red-300">
             {errorMsg}
           </p>
         )}

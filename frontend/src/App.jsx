@@ -13,11 +13,10 @@ import {
   loadBookmarks,
   toggleBookmark
 } from './utils/storage';
-import { useTheme } from './hooks/useTheme';
 
 const HEROES = {
   assess: {
-    title: 'Check your score. Unlock greener, cheaper finance.',
+    title: 'Greener, cheaper future.',
     subtitle:
       'Find out how ready you are for a loan, how well you cut fuel, power and waste costs, and exactly what to change to qualify for better terms.'
   },
@@ -39,7 +38,6 @@ const HEROES = {
 };
 
 export default function App() {
-  const { theme, setTheme, resolvedTheme } = useTheme();
   const [activeTab, setActiveTab] = useState('assess');
   const [apiStatus, setApiStatus] = useState({ state: 'waking', dbStatus: '' });
   const [countries, setCountries] = useState([]);
@@ -130,14 +128,12 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#EEF5F2] text-slate-900 transition-colors duration-200 dark:bg-[#071411] dark:text-slate-100">
+    <div className="min-h-screen bg-[#141514] text-neutral-100">
       <Navbar
         activeTab={activeTab}
         onTabChange={setActiveTab}
         apiStatus={apiStatus}
         counts={{ directory: stats.count, history: history.length }}
-        theme={theme}
-        setTheme={setTheme}
       />
       <div className="pb-24 md:pb-8 md:pl-60 xl:pl-64">
         <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -164,14 +160,12 @@ export default function App() {
               onLoad={loadFromHistory}
               onRemove={(id) => setHistory(removeFromHistory(id))}
               onGoAssess={() => setActiveTab('assess')}
-              resolvedTheme={resolvedTheme}
             />
           )}
           {activeTab === 'radar' && (
             <AnalyticsScreen
               countries={countries}
               loading={analyticsLoading}
-              resolvedTheme={resolvedTheme}
             />
           )}
           {activeTab === 'directory' && (

@@ -10,9 +10,6 @@ import {
   Legend
 } from 'recharts';
 import {
-  Landmark,
-  Smartphone,
-  CloudRain,
   Lightbulb,
   Loader2,
   Scale,
@@ -59,12 +56,12 @@ function Delta({ a, b, higherIsBetter = true, unit = '' }) {
   const good = higherIsBetter ? d >= 0 : d <= 0;
   return (
     <span
-      className={`font-bold ${
+      className={`font-medium tabular-nums ${
         d === 0
-          ? 'text-slate-500'
+          ? 'text-neutral-400'
           : good
-          ? 'text-emerald-700 dark:text-emerald-400'
-          : 'text-amber-700 dark:text-amber-400'
+          ? 'text-[#3ecfbe]'
+          : 'text-neutral-400'
       }`}
     >
       {d > 0 ? '+' : ''}
@@ -75,7 +72,6 @@ function Delta({ a, b, higherIsBetter = true, unit = '' }) {
 }
 
 export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
-  const isDark = resolvedTheme === 'dark';
   const [codeA, setCodeA] = useState('NGA');
   const [codeB, setCodeB] = useState('GBR');
   const [budget, setBudget] = useState(50000);
@@ -93,12 +89,12 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
 
   if (loading && countries.length === 0) {
     return (
-      <div className="nb-card flex min-h-[360px] flex-col items-center justify-center text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-600 dark:text-emerald-400" />
-        <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
+      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5 text-center">
+        <Loader2 className="h-7 w-7 text-neutral-500" />
+        <p className="mt-3 text-sm font-medium text-neutral-100">
           Loading country data…
         </p>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-neutral-400">
           The first load can take a few seconds.
         </p>
       </div>
@@ -120,58 +116,51 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
   const co2 = funded * co2PerBiz;
 
   const tooltipStyle = {
-    borderRadius: '12px',
-    border: `1px solid ${isDark ? '#1e3a32' : '#e2e8f0'}`,
-    backgroundColor: isDark ? '#0B1915' : '#ffffff',
-    color: isDark ? '#f1f5f9' : '#0f172a',
+    borderRadius: '8px',
+    border: '1px solid #2A2B2A',
+    backgroundColor: '#1C1D1C',
+    color: '#f5f5f5',
     fontSize: '12px'
   };
 
   const selectCls =
-    'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200';
+    'cursor-pointer rounded-lg border border-[#2A2B2A] bg-[#141514] px-3 py-1.5 text-xs font-medium text-neutral-200 focus:border-[#3ecfbe] focus:outline-none';
 
   const kpis = [
     {
       label: 'Adults with a bank / mobile-money account',
-      value: `${A.financial_inclusion_pct.toFixed(1)}%`,
-      icon: Landmark,
-      color: 'text-indigo-600 dark:text-indigo-400',
-      accent: 'border-t-indigo-500'
+      value: `${A.financial_inclusion_pct.toFixed(1)}%`
     },
     {
       label: 'Adults who pay digitally',
-      value: `${A.digital_payment_adoption_pct.toFixed(1)}%`,
-      icon: Smartphone,
-      color: 'text-teal-600 dark:text-teal-400',
-      accent: 'border-t-teal-500'
+      value: `${A.digital_payment_adoption_pct.toFixed(1)}%`
     },
     {
       label: 'Climate risk (0–100)',
-      value: A.climate_vulnerability_index.toFixed(1),
-      icon: CloudRain,
-      color: 'text-rose-600 dark:text-rose-400',
-      accent: 'border-t-rose-500'
+      value: A.climate_vulnerability_index.toFixed(1)
     }
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
 
       {/* ── Country selector + KPIs ── */}
-      <section className="nb-card space-y-6">
+      <section className="space-y-6 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
         {/* Country pills */}
         <div>
-          <p className="nb-section-label mb-3">Select a country to explore</p>
-          <div className="flex flex-wrap gap-2">
+          <p className="font-cta mb-3 text-xs font-medium uppercase tracking-wider text-neutral-400">
+            Select a country to explore
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
             {countries.map((c) => (
               <button
                 key={c.country_code}
                 type="button"
                 onClick={() => setCodeA(c.country_code)}
-                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+                className={`font-cta rounded-lg border px-3.5 py-2 text-xs font-medium ${
                   c.country_code === A.country_code
-                    ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-600'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200 dark:hover:border-emerald-600'
+                    ? 'border-[#3ecfbe] bg-[#3ecfbe] font-semibold text-[#141514]'
+                    : 'border-[#2A2B2A] bg-[#171817] text-neutral-300 hover:bg-[#252625] hover:text-neutral-100'
                 }`}
               >
                 {short(c)}
@@ -182,96 +171,92 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
 
         {/* KPI cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {kpis.map((k) => {
-            const Icon = k.icon;
-            return (
-              <div
-                key={k.label}
-                className={`rounded-2xl border border-slate-200/80 border-t-4 ${k.accent} bg-slate-50/70 p-4 dark:border-slate-700/70 dark:bg-[#091814]`}
-              >
-                <div className="flex items-start justify-between gap-2 text-slate-500 dark:text-slate-400">
-                  <span className="text-xs font-semibold leading-snug">{k.label}</span>
-                  <Icon className={`h-4 w-4 shrink-0 ${k.color}`} />
-                </div>
-                <div className="mt-3 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
-                  {k.value}
-                </div>
+          {kpis.map((k) => (
+            <div
+              key={k.label}
+              className="flex flex-col justify-between rounded-xl border border-[#2A2B2A] bg-[#171817] p-5"
+            >
+              <span className="text-xs font-medium leading-snug text-neutral-400">
+                {k.label}
+              </span>
+              <div className="mt-3 text-2xl font-semibold text-neutral-100 tabular-nums">
+                {k.value}
               </div>
-            );
-          })}
+            </div>
+          ))}
           {/* GreenFi card */}
-          <div className="rounded-2xl border border-emerald-200 border-t-4 border-t-emerald-500 bg-emerald-50/70 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/40">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+          <div className="flex flex-col justify-between rounded-xl border border-[#2A2B2A] bg-[#171817] p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-neutral-400">
                 GreenFi Readiness
               </span>
-              <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${tierA.color}`}>
+              <span className="rounded-full border border-[#2A2B2A] bg-[#1C1D1C] px-2 py-0.5 text-[11px] font-medium text-[#3ecfbe]">
                 {tierA.label}
               </span>
             </div>
-            <div className="mt-3 text-2xl font-extrabold text-emerald-900 dark:text-emerald-300 tabular-nums">
+            <div className="mt-3 text-2xl font-semibold text-[#3ecfbe] tabular-nums">
               {A.green_readiness_score.toFixed(1)}
             </div>
-            <p className="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400">
+            <p className="mt-1 text-[11px] text-neutral-400">
               How ready this market is for green finance
             </p>
           </div>
         </div>
 
         {/* Opportunity brief */}
-        <div className="flex items-start gap-3 rounded-xl bg-[#0B1F1A] p-4 text-white ring-1 ring-emerald-500/20">
-          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+        <div className="flex items-start gap-3 rounded-xl border border-[#2A2B2A] bg-[#171817] p-4 text-neutral-300">
+          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#3ecfbe]" />
           <p className="text-sm leading-relaxed">
-            <span className="font-bold text-emerald-300">Opportunity brief — {A.country}: </span>
+            <span className="font-cta font-semibold text-[#3ecfbe]">Opportunity brief — {A.country}: </span>
             {A.findex_insights}
           </p>
         </div>
       </section>
 
       {/* ── Access drivers ── */}
-      <section className="nb-card space-y-5">
+      <section className="space-y-5 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              What drives financial access & green readiness
+            <BarChart3 className="h-4 w-4 text-[#3ecfbe]" />
+            <h3 className="font-cta text-sm font-semibold text-neutral-100">
+              What drives financial access &amp; green readiness
             </h3>
           </div>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800">
+          <span className="rounded-full border border-[#2A2B2A] bg-[#171817] px-2.5 py-0.5 text-[11px] font-medium text-neutral-300">
             Global Findex 2024 Feature Weights
           </span>
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-neutral-400">
           Key factors shaping formal credit qualification and sustainable investment readiness across markets.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           {ACCESS_DRIVERS.map((d) => (
             <div
               key={d.factor}
-              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-[#0B1915]"
+              className="rounded-xl border border-[#2A2B2A] bg-[#171817] p-4"
             >
-              <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-slate-100">
+              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-neutral-100">
                 <span>{d.factor}</span>
-                <span className="text-emerald-700 dark:text-emerald-400">{d.weight}%</span>
+                <span className="tabular-nums text-[#3ecfbe]">{d.weight}%</span>
               </div>
-              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#2A2B2A]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500"
+                  className="h-full rounded-full bg-[#3ecfbe]"
                   style={{ width: `${d.weight * 2.5}%` }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">{d.note}</p>
+              <p className="mt-2 text-[11px] text-neutral-400">{d.note}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* ── Compare two countries ── */}
-      <section className="nb-card space-y-5">
+      <section className="space-y-5 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Scale className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <Scale className="h-4 w-4 text-[#3ecfbe]" />
+            <h3 className="font-cta text-sm font-semibold text-neutral-100">
               Compare two countries
             </h3>
           </div>
@@ -281,7 +266,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                 <option key={c.country_code} value={c.country_code}>{short(c)}</option>
               ))}
             </select>
-            <span className="text-slate-400 font-semibold">vs</span>
+            <span className="font-medium text-neutral-500">vs</span>
             <select value={codeB} onChange={(e) => setCodeB(e.target.value)} className={selectCls}>
               {countries.map((c) => (
                 <option key={c.country_code} value={c.country_code}>{short(c)}</option>
@@ -292,14 +277,14 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                <th className="py-2.5 font-semibold">Measure</th>
-                <th className="py-2.5 font-semibold">{short(A)}</th>
-                <th className="py-2.5 font-semibold">{short(B)}</th>
-                <th className="py-2.5 font-semibold">Gap ({short(A)} − {short(B)})</th>
+              <tr className="border-b border-[#2A2B2A] text-neutral-400">
+                <th className="py-2.5 pr-4 font-medium">Measure</th>
+                <th className="py-2.5 pr-4 font-medium">{short(A)}</th>
+                <th className="py-2.5 pr-4 font-medium">{short(B)}</th>
+                <th className="py-2.5 font-medium">Gap ({short(A)} − {short(B)})</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-[#2A2B2A]">
               {[
                 ['Bank / mobile-money access (%)', 'financial_inclusion_pct', true],
                 ['Digital payments (%)', 'digital_payment_adoption_pct', true],
@@ -308,9 +293,9 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                 ['Capital deployment score', 'capital_deployment_score', true]
               ].map(([label, key, hib]) => (
                 <tr key={key}>
-                  <td className="py-3 font-medium text-slate-700 dark:text-slate-300">{label}</td>
-                  <td className="py-3 text-slate-900 dark:text-white tabular-nums">{A[key].toFixed(1)}</td>
-                  <td className="py-3 text-slate-900 dark:text-white tabular-nums">{B[key].toFixed(1)}</td>
+                  <td className="py-3 pr-4 font-medium text-neutral-300">{label}</td>
+                  <td className="py-3 pr-4 text-neutral-100 tabular-nums">{A[key].toFixed(1)}</td>
+                  <td className="py-3 pr-4 text-neutral-100 tabular-nums">{B[key].toFixed(1)}</td>
                   <td className="py-3">
                     <Delta a={A[key]} b={B[key]} higherIsBetter={hib} />
                   </td>
@@ -328,35 +313,35 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
             title: 'Account access vs. climate risk',
             note: 'Low access + high climate risk = where green funding is needed most.',
             bars: [
-              ['inclusion', 'Account access (%)', '#10b981'],
-              ['climateRisk', 'Climate risk', '#f59e0b']
+              ['inclusion', 'Account access (%)', '#3ecfbe'],
+              ['climateRisk', 'Climate risk', '#737373']
             ]
           },
           {
             title: 'Digital payments, green readiness & capital',
             note: 'How ready each market is to receive and use green finance.',
             bars: [
-              ['digital', 'Digital payments (%)', '#14b8a6'],
-              ['greenReadiness', 'GreenFi readiness', '#10b981'],
-              ['capital', 'Capital deployment', isDark ? '#94a3b8' : '#1e293b']
+              ['digital', 'Digital payments (%)', '#737373'],
+              ['greenReadiness', 'GreenFi readiness', '#3ecfbe'],
+              ['capital', 'Capital deployment', '#d4d4d4']
             ]
           }
         ].map((chart) => (
-          <div key={chart.title} className="nb-card space-y-3">
+          <div key={chart.title} className="space-y-3 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{chart.title}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{chart.note}</p>
+              <h3 className="font-cta text-sm font-semibold text-neutral-100">{chart.title}</h3>
+              <p className="text-xs text-neutral-400">{chart.note}</p>
             </div>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e3a32' : '#e2e8f0'} />
-                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#475569' }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#475569' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#2A2B2A" />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#a3a3a3' }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#a3a3a3' }} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '12px', color: '#a3a3a3' }} />
                   {chart.bars.map(([key, name, fill]) => (
-                    <Bar key={key} dataKey={key} name={name} fill={fill} radius={[6, 6, 0, 0]} />
+                    <Bar key={key} dataKey={key} name={name} fill={fill} radius={[4, 4, 0, 0]} />
                   ))}
                 </BarChart>
               </ResponsiveContainer>
@@ -366,30 +351,30 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
       </div>
 
       {/* ── Funding calculator ── */}
-      <section className="nb-card space-y-5">
+      <section className="space-y-5 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Calculator className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <Calculator className="h-4 w-4 text-[#3ecfbe]" />
+            <h3 className="font-cta text-sm font-semibold text-neutral-100">
               Funding impact calculator
             </h3>
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
+            <span className="rounded-full border border-[#2A2B2A] bg-[#171817] px-2 py-0.5 text-[10px] font-medium text-neutral-300">
               Illustrative estimate
             </span>
           </div>
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 text-xs text-neutral-400">
             For lenders and NGOs: see roughly how many green businesses a budget could back. Change
             the assumptions to match your own.
           </p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid items-center gap-6 lg:grid-cols-2">
           <div className="space-y-5">
             {/* Budget slider */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <div className="flex items-center justify-between text-xs font-medium text-neutral-300">
                 <span>Funding budget</span>
-                <span className="text-emerald-700 dark:text-emerald-400">
+                <span className="tabular-nums text-[#3ecfbe]">
                   {formatUsd(budget)} • ≈ {formatLocalFromUsd(budget, A.country)}
                 </span>
               </div>
@@ -400,12 +385,12 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                 step="10000"
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
-                className="w-full cursor-pointer"
+                className="w-full cursor-pointer accent-[#3ecfbe]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-xs">
-              <label className="space-y-1.5 font-semibold text-slate-700 dark:text-slate-300">
+              <label className="space-y-1.5 font-medium text-neutral-300">
                 <span>Avg loan size (USD)</span>
                 <input
                   type="number"
@@ -413,10 +398,10 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                   step="500"
                   value={avgLoan}
                   onChange={(e) => setAvgLoan(Math.max(500, Number(e.target.value) || 500))}
-                  className="nb-input mt-1 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#2A2B2A] bg-[#141514] px-3 py-2 text-sm text-neutral-100 focus:border-[#3ecfbe] focus:outline-none"
                 />
               </label>
-              <label className="space-y-1.5 font-semibold text-slate-700 dark:text-slate-300">
+              <label className="space-y-1.5 font-medium text-neutral-300">
                 <span>CO₂ avoided / biz (t/yr)</span>
                 <input
                   type="number"
@@ -424,30 +409,30 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                   step="1"
                   value={co2PerBiz}
                   onChange={(e) => setCo2PerBiz(Math.max(0, Number(e.target.value) || 0))}
-                  className="nb-input mt-1 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#2A2B2A] bg-[#141514] px-3 py-2 text-sm text-neutral-100 focus:border-[#3ecfbe] focus:outline-none"
                 />
               </label>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200 dark:bg-emerald-950/50 dark:ring-emerald-800/70">
-              <div className="text-3xl font-extrabold text-emerald-800 dark:text-emerald-300 tabular-nums">
+            <div className="rounded-xl border border-[#2A2B2A] bg-[#171817] p-5">
+              <div className="text-3xl font-semibold text-[#3ecfbe] tabular-nums">
                 {funded}
               </div>
-              <div className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-200">
+              <div className="mt-1 text-xs font-medium text-neutral-400">
                 businesses funded
               </div>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200 dark:bg-[#0B1915] dark:ring-slate-700">
-              <div className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+            <div className="rounded-xl border border-[#2A2B2A] bg-[#171817] p-5">
+              <div className="text-3xl font-semibold text-neutral-100 tabular-nums">
                 {co2.toLocaleString()}
               </div>
-              <div className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <div className="mt-1 text-xs font-medium text-neutral-400">
                 tonnes CO₂ avoided / yr
               </div>
             </div>
-            <p className="col-span-2 text-[11px] text-slate-400 dark:text-slate-500">
+            <p className="col-span-2 text-[11px] text-neutral-500">
               Estimate = budget ÷ average loan; CO₂ = businesses × your assumption. Not a forecast.
             </p>
           </div>
@@ -455,14 +440,14 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
       </section>
 
       {/* ── Ranking table ── */}
-      <section className="nb-card space-y-4">
+      <section className="space-y-4 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
         <div className="flex items-start gap-2">
-          <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#3ecfbe]" />
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h3 className="font-cta text-sm font-semibold text-neutral-100">
               Where funding is needed most
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-neutral-400">
               Funding need = average of climate risk and the share of adults without an account.
               Click a row to select that country above.
             </p>
@@ -471,45 +456,45 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-400 dark:border-slate-800 dark:text-slate-500">
+              <tr className="border-b border-[#2A2B2A] text-neutral-400">
                 {['Rank', 'Country', 'Need', 'GreenFi tier', 'Account %', 'Digital %', 'Climate risk', 'GreenFi'].map(
                   (h) => (
-                    <th key={h} className="py-3 pr-4 font-semibold tracking-wide">{h}</th>
+                    <th key={h} className="py-3 pr-4 font-medium">{h}</th>
                   )
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-[#2A2B2A]">
               {ranked.map((c, i) => {
                 const t = getAnalyticsGreenFiTier(c.green_readiness_score);
                 return (
                   <tr
                     key={c.country_code}
                     onClick={() => setCodeA(c.country_code)}
-                    className="cursor-pointer transition-colors hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30"
+                    className="cursor-pointer hover:bg-[#171817]"
                   >
-                    <td className="py-3 pr-4 font-bold text-slate-500 dark:text-slate-400">#{i + 1}</td>
-                    <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-white">
+                    <td className="py-3 pr-4 font-medium text-neutral-400">#{i + 1}</td>
+                    <td className="py-3 pr-4 font-semibold text-neutral-100">
                       {getCountryProfile(c.country).label}
                     </td>
-                    <td className="py-3 pr-4 font-extrabold text-slate-900 dark:text-white tabular-nums">
+                    <td className="py-3 pr-4 font-semibold text-neutral-100 tabular-nums">
                       {needIndex(c)}
                     </td>
                     <td className="py-3 pr-4">
-                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${t.color}`}>
+                      <span className="rounded-full border border-[#2A2B2A] bg-[#171817] px-2 py-0.5 text-[11px] font-medium text-neutral-200">
                         {t.label}
                       </span>
                     </td>
-                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300 tabular-nums">
+                    <td className="py-3 pr-4 text-neutral-300 tabular-nums">
                       {c.financial_inclusion_pct.toFixed(1)}%
                     </td>
-                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300 tabular-nums">
+                    <td className="py-3 pr-4 text-neutral-300 tabular-nums">
                       {c.digital_payment_adoption_pct.toFixed(1)}%
                     </td>
-                    <td className="py-3 pr-4 font-medium text-amber-700 dark:text-amber-400 tabular-nums">
+                    <td className="py-3 pr-4 text-neutral-300 tabular-nums">
                       {c.climate_vulnerability_index.toFixed(1)}
                     </td>
-                    <td className="py-3 font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    <td className="py-3 font-semibold text-[#3ecfbe] tabular-nums">
                       {c.green_readiness_score.toFixed(1)}
                     </td>
                   </tr>

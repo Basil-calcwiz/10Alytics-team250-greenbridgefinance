@@ -68,43 +68,43 @@ export default function DirectoryScreen({
   };
 
   const filterSelectCls =
-    'nb-select text-xs';
+    'w-full cursor-pointer rounded-lg border border-[#2A2B2A] bg-[#141514] px-3 py-2 text-xs text-neutral-200 focus:border-[#3ecfbe] focus:outline-none';
 
   return (
     <div className="space-y-6">
       {/* Filter bar */}
-      <div className="nb-card space-y-4">
+      <div className="space-y-4 rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-neutral-400">
             Businesses scored by GreenBridge that chose to be publicly listed.
           </p>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onGetListed}
-              className="nb-btn-primary flex items-center gap-1.5 text-xs"
+              className="font-cta inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#3ecfbe] px-3.5 py-2 text-xs font-semibold text-[#141514] hover:bg-[#35b8a9]"
             >
               <PlusCircle className="h-4 w-4" /> Get listed
             </button>
             <button
               type="button"
               onClick={onRefresh}
-              className="nb-btn-secondary text-xs"
+              className="font-cta inline-flex items-center justify-center rounded-lg border border-[#2A2B2A] bg-[#171817] px-3.5 py-2 text-xs font-medium text-neutral-200 hover:bg-[#252625]"
             >
               Refresh
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {/* Search */}
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name or impact…"
-              className="nb-input pl-9 text-xs"
+              className="w-full rounded-lg border border-[#2A2B2A] bg-[#141514] py-2 pl-9 pr-3 text-xs text-neutral-100 placeholder:text-neutral-500 focus:border-[#3ecfbe] focus:outline-none"
             />
           </div>
           <select
@@ -141,12 +141,12 @@ export default function DirectoryScreen({
           </select>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-neutral-300">
           <input
             type="checkbox"
             checked={savedOnly}
             onChange={(e) => setSavedOnly(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+            className="h-4 w-4 rounded border-[#2A2B2A] bg-[#141514] accent-[#3ecfbe]"
           />
           Show saved only ({bookmarks.length})
         </label>
@@ -154,15 +154,15 @@ export default function DirectoryScreen({
 
       {/* Grid / states */}
       {loading && businesses.length === 0 ? (
-        <div className="nb-card flex min-h-[240px] flex-col items-center justify-center text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-600 dark:text-emerald-400" />
-          <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <div className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5 text-center">
+          <Loader2 className="h-7 w-7 text-neutral-500" />
+          <p className="mt-3 text-sm font-medium text-neutral-200">
             Loading verified businesses…
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="nb-card flex min-h-[200px] flex-col items-center justify-center text-center">
-          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+        <div className="flex min-h-[200px] flex-col items-center justify-center rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5 text-center">
+          <p className="text-sm font-medium text-neutral-100">
             Nothing matches these filters.
           </p>
           <button
@@ -174,7 +174,7 @@ export default function DirectoryScreen({
               setQuery('');
               setSavedOnly(false);
             }}
-            className="mt-3 nb-btn-primary text-xs"
+            className="font-cta mt-3 inline-flex items-center justify-center rounded-lg bg-[#3ecfbe] px-3.5 py-2 text-xs font-semibold text-[#141514] hover:bg-[#35b8a9]"
           >
             Reset filters
           </button>
@@ -187,81 +187,81 @@ export default function DirectoryScreen({
             return (
               <article
                 key={b.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 border-t-4 border-t-emerald-500 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:border-t-emerald-400 dark:bg-[#0D201B]"
+                className="flex flex-col justify-between rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-5"
               >
                 <div className="space-y-3">
                   {/* Header */}
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                        <MapPin className="h-3 w-3 text-emerald-500" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-400">
+                        <MapPin className="h-3 w-3 text-neutral-500" />
                         {prof.label} • {b.user_type === 'Individual' ? 'Personal' : 'Business'}
                       </span>
-                      <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
+                      <h3 className="font-cta mt-1 text-base font-semibold text-neutral-100">
                         {b.business_name}
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{b.sector}</p>
+                      <p className="text-xs text-neutral-400">{b.sector}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onToggleBookmark(b.id)}
                       aria-label={saved ? 'Remove from saved' : 'Save'}
-                      className="shrink-0 rounded-lg p-1.5 transition hover:bg-emerald-50 dark:hover:bg-emerald-950"
+                      className="shrink-0 rounded-lg p-1.5 hover:bg-[#252625]"
                     >
                       {saved
-                        ? <BookmarkCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                        : <Bookmark className="h-5 w-5 text-slate-300 dark:text-slate-600" />}
+                        ? <BookmarkCheck className="h-5 w-5 text-[#3ecfbe]" />
+                        : <Bookmark className="h-5 w-5 text-neutral-600" />}
                     </button>
                   </div>
 
                   {/* Score pills */}
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rounded-xl bg-emerald-50 p-3 text-center ring-1 ring-emerald-200/60 dark:bg-emerald-950/40 dark:ring-emerald-800/50">
-                      <div className="text-xl font-extrabold text-emerald-800 dark:text-emerald-300 tabular-nums">
+                    <div className="rounded-lg border border-[#2A2B2A] bg-[#171817] p-3 text-center">
+                      <div className="text-xl font-semibold text-[#3ecfbe] tabular-nums">
                         {b.green_score}
-                        <span className="text-xs font-medium text-emerald-500 dark:text-emerald-500">/100</span>
+                        <span className="text-xs font-normal text-neutral-500">/100</span>
                       </div>
-                      <div className="mt-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      <div className="mt-0.5 text-[11px] font-medium text-neutral-400">
                         Eco-Savings
                       </div>
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-3 text-center ring-1 ring-slate-200/60 dark:bg-slate-800/40 dark:ring-slate-700/50">
-                      <div className="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                    <div className="rounded-lg border border-[#2A2B2A] bg-[#171817] p-3 text-center">
+                      <div className="text-xl font-semibold text-neutral-100 tabular-nums">
                         {b.financial_score}
-                        <span className="text-xs font-medium text-slate-400">/100</span>
+                        <span className="text-xs font-normal text-neutral-500">/100</span>
                       </div>
-                      <div className="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <div className="mt-0.5 text-[11px] font-medium text-neutral-400">
                         Loan Readiness
                       </div>
                     </div>
                   </div>
 
                   {/* Impact tag */}
-                  <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
-                    <Leaf className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  <div className="flex items-center gap-2 rounded-lg border border-[#2A2B2A] bg-[#171817] px-3 py-2 text-xs font-medium text-neutral-300">
+                    <Leaf className="h-3.5 w-3.5 shrink-0 text-[#3ecfbe]" />
                     <span className="truncate">{b.impact_tag}</span>
                   </div>
 
                   {/* Tier */}
-                  <p className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-neutral-300">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#3ecfbe]" />
                     {tierShort(b.financing_tier)} • {b.financing_tier}
                   </p>
                 </div>
 
                 {/* Actions */}
-                <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+                <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-[#2A2B2A] pt-4">
                   <button
                     type="button"
                     onClick={() => open(b, 'offer')}
-                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                    className="font-cta inline-flex items-center justify-center rounded-lg border border-[#2A2B2A] bg-[#171817] px-3 py-2 text-xs font-medium text-neutral-200 hover:bg-[#252625]"
                   >
                     View profile
                   </button>
                   <button
                     type="button"
                     onClick={() => open(b, 'funding')}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#0B1F1A] px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                    className="font-cta inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#3ecfbe] px-3 py-2 text-xs font-semibold text-[#141514] hover:bg-[#35b8a9]"
                   >
                     <Send className="h-3.5 w-3.5" /> Funding intro
                   </button>
@@ -275,29 +275,29 @@ export default function DirectoryScreen({
       {/* Detail modal — logic unchanged */}
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           onClick={() => setSelected(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#0D1E19]"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-3 border-b border-[#2A2B2A] pb-4">
               <div>
-                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="text-xs font-medium text-[#3ecfbe]">
                   {mode === 'offer' ? 'Verified green profile' : 'Funding introduction'}
                 </span>
-                <h3 className="mt-0.5 text-lg font-bold text-slate-900 dark:text-white">
+                <h3 className="font-cta mt-0.5 text-lg font-semibold text-neutral-100">
                   {selected.business_name}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-neutral-400">
                   {getCountryProfile(selected.country).label} • {selected.sector}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-neutral-400 hover:bg-[#252625] hover:text-neutral-100"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -305,35 +305,36 @@ export default function DirectoryScreen({
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-emerald-50 p-3 text-center dark:bg-emerald-950/60">
-                <div className="text-xl font-extrabold text-emerald-800 dark:text-emerald-300">
+              <div className="rounded-lg border border-[#2A2B2A] bg-[#171817] p-3 text-center">
+                <div className="text-xl font-semibold text-[#3ecfbe] tabular-nums">
                   {selected.green_score}/100
                 </div>
-                <div className="text-xs text-emerald-700 dark:text-emerald-200">Eco-Savings</div>
+                <div className="text-xs text-neutral-400">Eco-Savings</div>
               </div>
-              <div className="rounded-xl bg-slate-100 p-3 text-center dark:bg-[#0B1915]">
-                <div className="text-xl font-extrabold text-slate-900 dark:text-white">
+              <div className="rounded-lg border border-[#2A2B2A] bg-[#171817] p-3 text-center">
+                <div className="text-xl font-semibold text-neutral-100 tabular-nums">
                   {selected.financial_score}/100
                 </div>
-                <div className="text-xs text-slate-600 dark:text-slate-300">Loan Readiness</div>
+                <div className="text-xs text-neutral-400">Loan Readiness</div>
               </div>
             </div>
 
             <div className="mt-4 space-y-2 text-xs">
-              <div className="rounded-xl bg-slate-50 p-3 dark:bg-[#0B1915]">
-                <strong className="text-slate-700 dark:text-slate-200">Impact: </strong>
-                <span className="text-emerald-800 dark:text-emerald-300">{selected.impact_tag}</span>
+              <div className="rounded-lg border border-[#2A2B2A] bg-[#171817] p-3 text-neutral-300">
+                <strong className="font-semibold text-neutral-100">Impact: </strong>
+                <span>{selected.impact_tag}</span>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3 text-slate-700 dark:bg-[#0B1915] dark:text-slate-200">
-                <strong>Financing tier: </strong>{selected.financing_tier}
+              <div className="rounded-lg border border-[#2A2B2A] bg-[#171817] p-3 text-neutral-300">
+                <strong className="font-semibold text-neutral-100">Financing tier: </strong>
+                {selected.financing_tier}
               </div>
               {selected.recommendations?.length > 0 && (
-                <div className="rounded-xl bg-slate-50 p-3 dark:bg-[#0B1915]">
-                  <p className="font-bold text-slate-700 dark:text-slate-200">Growth plan</p>
-                  <ul className="mt-1.5 space-y-1 text-slate-600 dark:text-slate-300">
+                <div className="rounded-lg border border-[#2A2B2A] bg-[#171817] p-3">
+                  <p className="font-cta font-semibold text-neutral-100">Growth plan</p>
+                  <ul className="mt-1.5 space-y-1 text-neutral-300">
                     {selected.recommendations.map((r, i) => (
                       <li key={i} className="flex items-start gap-1.5">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3ecfbe]" />
                         <span>{r}</span>
                       </li>
                     ))}
@@ -347,14 +348,14 @@ export default function DirectoryScreen({
                 <button
                   type="button"
                   onClick={() => setSent(true)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                  className="font-cta flex w-full items-center justify-center gap-2 rounded-lg bg-[#3ecfbe] px-4 py-2.5 text-sm font-semibold text-[#141514] hover:bg-[#35b8a9]"
                 >
                   <Send className="h-4 w-4" />
                   {mode === 'offer' ? 'Support this business' : 'Request an introduction'}
                 </button>
               ) : (
-                <div className="flex items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-200 dark:ring-emerald-800">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <div className="flex items-center justify-center gap-2 rounded-lg border border-[#2A2B2A] bg-[#171817] px-4 py-3 text-xs font-medium text-neutral-200">
+                  <CheckCircle2 className="h-4 w-4 text-[#3ecfbe]" />
                   {mode === 'offer'
                     ? 'Thanks! In the full product this opens a verified partner offer.'
                     : 'Request recorded. In the full product the business would be notified.'}

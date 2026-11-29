@@ -5,7 +5,7 @@ export default function ScoreGauge({
   delta = 0,
   label,
   sublabel,
-  color = '#059669'
+  color = '#3ecfbe'
 }) {
   const clamped = Math.min(100, Math.max(0, Math.round(Number(score) || 0)));
   const radius = 42;
@@ -13,7 +13,7 @@ export default function ScoreGauge({
   const offset = circumference - (clamped / 100) * circumference;
 
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-center dark:border-slate-700/70 dark:bg-slate-900/60">
+    <div className="flex flex-col items-center rounded-xl border border-[#2A2B2A] bg-[#1C1D1C] p-4 text-center">
       <div className="relative h-28 w-28">
         <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
           <circle
@@ -21,7 +21,7 @@ export default function ScoreGauge({
             cy="50"
             r={radius}
             fill="none"
-            className="stroke-slate-200 dark:stroke-slate-700"
+            stroke="#2A2B2A"
             strokeWidth="9"
           />
           <circle
@@ -34,23 +34,22 @@ export default function ScoreGauge({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
-            className="score-ring"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <span className="font-cta text-2xl font-bold tracking-tight text-neutral-100 tabular-nums">
             {clamped}
           </span>
-          <span className="text-[11px] font-medium text-slate-400">/ 100</span>
+          <span className="text-[11px] font-medium text-neutral-500">/ 100</span>
         </div>
         {delta > 0 && (
-          <span className="absolute -right-1 -top-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white shadow-sm">
+          <span className="absolute -right-1 -top-1 rounded-full bg-[#3ecfbe] px-2 py-0.5 text-xs font-semibold text-[#141514]">
             +{delta}
           </span>
         )}
       </div>
-      <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">{label}</p>
-      {sublabel && <p className="text-xs text-slate-500 dark:text-slate-400">{sublabel}</p>}
+      {label && <p className="font-cta mt-2.5 text-sm font-semibold text-neutral-100">{label}</p>}
+      {sublabel && <p className="mt-0.5 text-xs text-neutral-400">{sublabel}</p>}
     </div>
   );
 }

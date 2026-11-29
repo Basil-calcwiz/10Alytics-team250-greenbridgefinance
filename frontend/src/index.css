@@ -2,62 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Global Geist Font + Pro Letter Spacing ─── */
+/* ─── Global Geist Font + Agrave Pro Headings/CTAs ─── */
 @layer base {
   html {
-    scroll-behavior: smooth;
-    font-family: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Geist Variable', 'Geist', 'Jost', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    letter-spacing: -0.012em; /* Tight, pro feel like Outlook/Geist at scale */
+    letter-spacing: -0.012em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Agrave Pro', 'Jost', 'Geist Variable', sans-serif;
+    letter-spacing: -0.025em;
   }
 
   h1, h2, h3 {
-    letter-spacing: -0.03em;
     font-weight: 700;
   }
 
   h4, h5, h6 {
-    letter-spacing: -0.015em;
     font-weight: 600;
   }
 
-  /* Labels & form elements: slightly open for readability */
   label, input, select, textarea, button {
     letter-spacing: -0.005em;
   }
 
   input[type='range'] {
-    accent-color: #059669;
+    accent-color: #3ecfbe;
   }
 
-  /* Cleaner focus rings */
   *:focus-visible {
-    outline: 2px solid #059669;
+    outline: 2px solid #3ecfbe;
     outline-offset: 2px;
   }
 }
 
-/* ─── Score ring animation ─── */
-.score-ring {
-  transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.progress-fill {
-  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* ─── Page entry animation ─── */
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-up {
-  animation: fadeSlideUp 0.3s ease-out both;
-}
-
-/* ─── Step wizard: clean number badge ─── */
+/* ─── Step wizard: dark neutral/accent number badge ─── */
 .step-badge {
   display: inline-flex;
   align-items: center;
@@ -68,37 +49,35 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  background: #059669;
-  color: #fff;
+  background: #3ecfbe;
+  color: #141514;
   flex-shrink: 0;
 }
 
 .step-badge--inactive {
   background: transparent;
-  border: 2px solid #CBD5E1;
-  color: #94A3B8;
+  border: 2px solid #2A2B2A;
+  color: #737373;
 }
 
-/* ─── Noble UI: card, field, section helpers ─── */
+/* ─── Dark-first minimalist neutral UI helpers ─── */
 .nb-card {
-  @apply rounded-2xl bg-white shadow-sm ring-1 ring-slate-100
-         dark:bg-slate-900 dark:ring-slate-800;
+  @apply rounded-xl border border-[#2A2B2A] bg-[#1C1D1C];
 }
 
 .nb-section-label {
-  @apply text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500;
+  @apply text-[11px] font-semibold uppercase tracking-widest text-neutral-400;
 }
 
 .nb-field-label {
-  @apply block text-sm font-medium text-slate-700 dark:text-slate-300;
+  @apply block text-sm font-medium text-neutral-200;
   letter-spacing: -0.005em;
 }
 
 .nb-input {
-  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5
-         text-sm text-slate-900 shadow-sm placeholder:text-slate-400
-         focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20
-         dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100;
+  @apply w-full rounded-lg border border-[#2A2B2A] bg-[#141514] px-3.5 py-2.5
+         text-sm text-neutral-100 placeholder:text-neutral-500
+         focus:border-[#3ecfbe] focus:outline-none;
 }
 
 .nb-select {
@@ -106,17 +85,15 @@
 }
 
 .nb-btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl
-         bg-emerald-600 px-5 py-2.5 text-sm font-semibold tracking-tight
-         text-white shadow-sm transition-all
-         hover:bg-emerald-500 active:scale-[0.98]
+  font-family: 'Agrave Pro', 'Jost', 'Geist Variable', sans-serif;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg
+         bg-[#3ecfbe] px-5 py-2.5 text-sm font-semibold
+         text-[#141514] hover:bg-[#35b8a9]
          disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .nb-btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl
-         border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold tracking-tight
-         text-slate-700 shadow-sm transition-all
-         hover:bg-slate-50 active:scale-[0.98]
-         dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg
+         border border-[#2A2B2A] bg-[#1C1D1C] px-5 py-2.5 text-sm font-semibold
+         text-neutral-200 hover:bg-[#252625];
 }
