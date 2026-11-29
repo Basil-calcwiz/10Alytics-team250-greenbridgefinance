@@ -124,9 +124,10 @@ export default function App() {
 
   const hero = HEROES[activeTab];
   const chips = [
-    { value: stats.count, label: 'listed in the directory' },
+    { value: stats.count, label: 'verified in directory' },
     { value: `${stats.avg}/100`, label: 'average eco score' },
-    { value: countries.length || '-', label: 'countries tracked' }
+    { value: '152', label: 'countries analysed (Findex 2024)' },
+    { value: '83.9%', label: 'ML readiness accuracy' }
   ];
 
   return (

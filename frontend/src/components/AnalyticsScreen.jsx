@@ -18,7 +18,9 @@ import {
   Scale,
   Calculator,
   TrendingUp,
-  BarChart3
+  BarChart3,
+  Globe2,
+  Search
 } from 'lucide-react';
 import {
   getCountryProfile,
@@ -26,37 +28,88 @@ import {
   formatUsd,
   formatLocalFromUsd
 } from '../utils/localization';
+import GREENFI_152 from '../data/greenfi152.json';
 
 const short = (c) => (c.country === 'United Kingdom' ? 'UK' : c.country);
 const needIndex = (c) =>
   Math.round((c.climate_vulnerability_index + (100 - c.financial_inclusion_pct)) / 2);
 
 /**
- * Key Drivers of Financial Access & Green Readiness (Track 2 Core Objective).
- * Structured cleanly so Ifeyinwa's ML feature importances drop straight in.
+ * Validated ML Model Feature Drivers from /reports/model_reports/
+ * (Random Forest + SHAP TreeExplainer trained on Global Findex 2024 & 11,000+ ESG orgs)
  */
-const ACCESS_DRIVERS = [
-  {
-    factor: 'Digital Payment & Mobile Money Footprint',
-    weight: 34,
-    note: 'Primary alternative-credit signal where traditional bank collateral is absent.'
+const ML_MODEL_DRIVERS = {
+  financial: {
+    badge: 'Random Forest + SHAP • 83.87% Accuracy',
+    subtitle:
+      'Trained on World Bank Global Findex 2024 (152 countries, 0 missing values) to predict formal financial access readiness.',
+    drivers: [
+      {
+        factor: 'Account Ownership',
+        weight: 25.6,
+        note: 'Strongest single predictor of formal financial readiness and credit qualification.'
+      },
+      {
+        factor: 'Formal Banking Participation',
+        weight: 22.4,
+        note: 'Active bank or regulated institution account creates verifiable underwriting history.'
+      },
+      {
+        factor: 'Digital Payments Adoption',
+        weight: 17.7,
+        note: 'Card and mobile-money payments unlock alternative credit scoring for SMEs.'
+      },
+      {
+        factor: 'Formal Savings Behaviour',
+        weight: 9.6,
+        note: 'Signals emergency resilience against inflation and climate income shocks.'
+      },
+      {
+        factor: 'Formal Borrowing History',
+        weight: 8.7,
+        note: 'Demonstrates credit absorption capacity for concessionary green facilities.'
+      }
+    ]
   },
-  {
-    factor: 'Formal Account & Savings Consistency',
-    weight: 26,
-    note: 'Predicts repayment resilience during economic and seasonal shocks.'
-  },
-  {
-    factor: 'Clean Energy & Waste-Reduction Adoption',
-    weight: 22,
-    note: 'Directly cuts recurring operating bleed (diesel, spoilage, packaging) under SDG 12.'
-  },
-  {
-    factor: 'Climate & Disaster Shock Exposure',
-    weight: 18,
-    note: 'Identifies regions where blended-finance green credit prevents income collapse.'
+  esg: {
+    badge: 'ESG Random Forest • 11,000+ Organisations',
+    subtitle:
+      'Trained on multi-sector corporate & SME ESG records to evaluate environmental efficiency and sustainable investment potential.',
+    drivers: [
+      {
+        factor: 'Revenue Scale & Stability',
+        weight: 20.8,
+        note: 'Provides operational headroom to adopt clean power and low-waste upgrades.'
+      },
+      {
+        factor: 'Energy Consumption Efficiency',
+        weight: 16.7,
+        note: 'Cutting diesel/grid waste directly improves both SDG 12 score and margins.'
+      },
+      {
+        factor: 'Carbon Emissions Intensity',
+        weight: 16.1,
+        note: 'Key benchmark for unlocking lower-interest green bonds and climate grants.'
+      },
+      {
+        factor: 'Water Usage Efficiency',
+        weight: 15.7,
+        note: 'Critical resource-conservation metric across agriculture and manufacturing.'
+      },
+      {
+        factor: 'Market Valuation & Profit Margin',
+        weight: 15.4,
+        note: 'Connects sustainable operations to long-term lender risk reduction.'
+      }
+    ]
   }
-];
+};
+
+const TIER_STYLES = {
+  Gold: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700',
+  Silver: 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600',
+  Bronze: 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-950/70 dark:text-orange-300 dark:border-orange-700'
+};
 
 function Delta({ a, b, higherIsBetter = true, unit = '' }) {
   const d = Math.round((a - b) * 10) / 10;
@@ -86,6 +139,14 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
   const [avgLoan, setAvgLoan] = useState(5000);
   const [co2PerBiz, setCo2PerBiz] = useState(9);
 
+  // ML Drivers tab ('financial' | 'esg')
+  const [driverTab, setDriverTab] = useState('financial');
+
+  // 152-Country Global Findex Explorer state
+  const [findexSearch, setFindexSearch] = useState('');
+  const [tierFilter, setTierFilter] = useState('All');
+  const [showAll152, setShowAll152] = useState(false);
+
   const A = useMemo(
     () => countries.find((c) => c.country_code === codeA) || countries[0],
     [countries, codeA]
@@ -95,12 +156,30 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
     [countries, codeB]
   );
 
+  const filtered152 = useMemo(() => {
+    return GREENFI_152.filter((row) => {
+      if (tierFilter !== 'All' && row.tier !== tierFilter) return false;
+      if (findexSearch.trim()) {
+        const q = findexSearch.toLowerCase();
+        if (
+          !row.country.toLowerCase().includes(q) &&
+          !row.recommendation.toLowerCase().includes(q)
+        ) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [findexSearch, tierFilter]);
+
+  const visible152 = showAll152 ? filtered152 : filtered152.slice(0, 15);
+
   if (loading && countries.length === 0) {
     return (
-      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-[#0D1E19]">
+      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-[#0D201B]">
         <Loader2 className="h-8 w-8 animate-spin text-emerald-600 dark:text-emerald-400" />
         <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
-          Loading country data…
+          Loading Global Findex 2024 country data…
         </p>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           The first load can take a few seconds.
@@ -123,7 +202,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
   const funded = avgLoan > 0 ? Math.floor(budget / avgLoan) : 0;
   const co2 = funded * co2PerBiz;
   const selectCls =
-    'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200';
+    'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#091814] dark:text-slate-200';
 
   const kpis = [
     {
@@ -157,9 +236,23 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
     fontSize: '12px'
   };
 
+  const activeModel = ML_MODEL_DRIVERS[driverTab];
+
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19] sm:p-6">
+    <div className="animate-fade-up space-y-6">
+      {/* Spotlight Markets (Synced with Live Render + Global Findex 2024) */}
+      <section className="rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm dark:border-emerald-500/20 dark:bg-[#0D201B] sm:p-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+              Priority Lending Markets ({countries.length} Live API Benchmarks)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Global Findex 2024 indicators paired with climate vulnerability &amp; capital deployment scores.
+            </p>
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-2">
           {countries.map((c) => (
             <button
@@ -168,8 +261,8 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
               onClick={() => setCodeA(c.country_code)}
               className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
                 c.country_code === A.country_code
-                  ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-600'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-200 dark:hover:border-emerald-600'
+                  ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm dark:border-emerald-500 dark:bg-emerald-600'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 dark:border-slate-700 dark:bg-[#091814] dark:text-slate-200 dark:hover:border-emerald-600'
               }`}
             >
               {short(c)}
@@ -224,51 +317,78 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
         </div>
       </section>
 
-      {/* What Drives Financial Access & Sustainable Finance (Track 2 Objective) */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19] sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              What drives financial access &amp; green readiness
-            </h3>
+      {/* Validated Random Forest + SHAP Feature Importance Drivers */}
+      <section className="rounded-2xl border border-emerald-950/10 border-t-4 border-t-teal-500 bg-white p-5 shadow-sm dark:border-emerald-500/20 dark:border-t-teal-400 dark:bg-[#0D201B] sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Explainable AI: Key Drivers of Financial Access &amp; Sustainability
+              </h3>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800">
+                {activeModel.badge}
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {activeModel.subtitle}
+            </p>
           </div>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800">
-            Global Findex 2025 Feature Weights
-          </span>
+
+          <div className="inline-flex self-start rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-[#091814]">
+            {[
+              ['financial', 'Financial Inclusion (83.9%)'],
+              ['esg', 'ESG Sustainability (11k+ Orgs)']
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setDriverTab(id)}
+                className={`rounded-lg px-3 py-1.5 transition-all ${
+                  driverTab === id
+                    ? 'bg-emerald-700 text-white shadow-sm dark:bg-emerald-600'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Key factors shaping formal credit qualification and sustainable investment readiness across markets.
-        </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {ACCESS_DRIVERS.map((d) => (
+
+        <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+          {activeModel.drivers.map((d) => (
             <div
               key={d.factor}
-              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-[#0B1915]"
+              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 transition-all hover:-translate-y-0.5 hover:shadow-sm dark:border-slate-800 dark:bg-[#091814]"
             >
-              <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-slate-100">
-                <span>{d.factor}</span>
-                <span className="text-emerald-700 dark:text-emerald-400">{d.weight}%</span>
+              <div className="flex items-start justify-between gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
+                <span className="leading-snug">{d.factor}</span>
+                <span className="shrink-0 text-emerald-700 dark:text-emerald-400">
+                  {d.weight}%
+                </span>
               </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500"
-                  style={{ width: `${d.weight * 2.5}%` }}
+                  className="progress-fill h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-400"
+                  style={{ width: `${Math.min(100, d.weight * 3.5)}%` }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">{d.note}</p>
+              <p className="mt-2 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                {d.note}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Head-to-head */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19] sm:p-6">
+      <section className="rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm dark:border-emerald-500/20 dark:bg-[#0D201B] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Scale className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Compare two countries
+              Compare two spotlight countries
             </h3>
           </div>
           <div className="flex items-center gap-2 text-xs">
@@ -346,7 +466,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
         ].map((chart) => (
           <div
             key={chart.title}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19]"
+            className="rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm dark:border-emerald-500/20 dark:bg-[#0D201B]"
           >
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">{chart.title}</h3>
             <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">{chart.note}</p>
@@ -356,11 +476,11 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e3a32' : '#e2e8f0'} />
                   <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#475569' }}
+                    tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#475569' }}
                   />
                   <YAxis
                     domain={[0, 100]}
-                    tick={{ fontSize: 12, fill: isDark ? '#94a3b8' : '#475569' }}
+                    tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#475569' }}
                   />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
@@ -375,7 +495,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
       </div>
 
       {/* Funding calculator */}
-      <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900/60 dark:bg-[#0D1E19] sm:p-6">
+      <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900/60 dark:bg-[#0D201B] sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Calculator className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -417,7 +537,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                   step="500"
                   value={avgLoan}
                   onChange={(e) => setAvgLoan(Math.max(500, Number(e.target.value) || 500))}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-100"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#091814] dark:text-slate-100"
                 />
               </label>
               <label className="font-semibold text-slate-700 dark:text-slate-300">
@@ -428,7 +548,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                   step="1"
                   value={co2PerBiz}
                   onChange={(e) => setCo2PerBiz(Math.max(0, Number(e.target.value) || 0))}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#0B1915] dark:text-slate-100"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#091814] dark:text-slate-100"
                 />
               </label>
             </div>
@@ -442,7 +562,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
                 businesses funded
               </div>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200 dark:bg-[#0B1915] dark:ring-slate-700">
+            <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200 dark:bg-[#091814] dark:ring-slate-700">
               <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
                 {co2.toLocaleString()}
               </div>
@@ -457,16 +577,144 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
         </div>
       </section>
 
-      {/* Ranking */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1E19] sm:p-6">
+      {/* Full 152-Country Global Findex 2024 Ranking Engine */}
+      <section className="rounded-2xl border border-emerald-950/10 border-t-4 border-t-emerald-500 bg-white p-5 shadow-sm dark:border-emerald-500/20 dark:border-t-emerald-400 dark:bg-[#0D201B] sm:p-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Globe2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Global Findex 2024 — 152-Country GreenFi Ranking Engine
+              </h3>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800">
+                Validated: 0 Missing Values
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Search or filter all 152 analysed economies by GreenFi Readiness tier (9 Gold • 92 Silver • 51 Bronze).
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              ['All', 'All (152)'],
+              ['Gold', 'Gold (9)'],
+              ['Silver', 'Silver (92)'],
+              ['Bronze', 'Bronze (51)']
+            ].map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => {
+                  setTierFilter(val);
+                  setShowAll152(false);
+                }}
+                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+                  tierFilter === val
+                    ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-600'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 dark:border-slate-700 dark:bg-[#091814] dark:text-slate-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative mt-4 max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            value={findexSearch}
+            onChange={(e) => {
+              setFindexSearch(e.target.value);
+              setShowAll152(false);
+            }}
+            placeholder="Search any of the 152 countries (e.g. Nigeria, United Kingdom, Kenya, Brazil)…"
+            className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#091814] dark:text-slate-100"
+          />
+        </div>
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <th className="py-2.5 pr-3 font-semibold">Rank</th>
+                <th className="py-2.5 pr-4 font-semibold">Country / Economy</th>
+                <th className="py-2.5 pr-3 font-semibold">Tier</th>
+                <th className="py-2.5 pr-3 font-semibold">GreenFi Index</th>
+                <th className="py-2.5 pr-3 font-semibold">Fin. Access</th>
+                <th className="py-2.5 pr-3 font-semibold">Digital Ready</th>
+                <th className="py-2.5 pr-3 font-semibold">Account %</th>
+                <th className="py-2.5 font-semibold">AI Action Recommendation</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {visible152.map((row) => (
+                <tr
+                  key={`${row.rank}-${row.country}`}
+                  className="transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30"
+                >
+                  <td className="py-2.5 pr-3 font-bold text-slate-600 dark:text-slate-400">
+                    #{row.rank}
+                  </td>
+                  <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-white">
+                    {row.country}
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <span
+                      className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-bold ${TIER_STYLES[row.tier] || TIER_STYLES.Silver}`}
+                    >
+                      {row.tier}
+                    </span>
+                  </td>
+                  <td className="py-2.5 pr-3 font-extrabold text-emerald-700 dark:text-emerald-400">
+                    {row.greenfi.toFixed(1)}
+                  </td>
+                  <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-300">
+                    {row.access.toFixed(1)}
+                  </td>
+                  <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-300">
+                    {row.digital.toFixed(1)}
+                  </td>
+                  <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-300">
+                    {row.accountPct.toFixed(1)}%
+                  </td>
+                  <td className="py-2.5 text-[11px] text-slate-600 dark:text-slate-300">
+                    {row.recommendation}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {filtered152.length > 15 && (
+          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+            <span className="text-slate-500 dark:text-slate-400">
+              Showing {visible152.length} of {filtered152.length} matching countries
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowAll152((v) => !v)}
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+            >
+              {showAll152 ? 'Show Top 15' : `Show All ${filtered152.length} Countries`}
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Priority Funding Need Ranking (Spotlight Markets) */}
+      <section className="rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm dark:border-emerald-500/20 dark:bg-[#0D201B] sm:p-6">
         <div className="mb-4 flex items-center gap-2">
           <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Where funding is needed most
+              Priority Markets: Where climate-linked funding is needed most
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Funding need = average of climate risk and the share of adults without an account.
+              Funding need = average of climate risk and the share of adults without a formal account.
             </p>
           </div>
         </div>

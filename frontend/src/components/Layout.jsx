@@ -96,10 +96,11 @@ export function Footer() {
           </p>
         </div>
         <div>
-          <p className="font-bold text-slate-800 dark:text-slate-200">Data &amp; benchmarks</p>
+          <p className="font-bold text-slate-800 dark:text-slate-200">Data &amp; ML models</p>
           <p className="mt-1 leading-relaxed">
-            Country benchmarks are aligned with World Bank Global Findex 2025 (starter benchmarks
-            shown ahead of final GreenFi dataset sync). Scores and partner offers are indicative.
+            Powered by validated World Bank Global Findex 2024 (152 countries, 0 missing values)
+            and 11,000+ ESG records with Random Forest (83.87% accuracy) + SHAP explainability.
+            Scores and partner offers are indicative.
           </p>
         </div>
         <div>
