@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import Navbar from './components/Navbar';
-import { PageHero, Footer } from './components/Layout';
+import Navbar, { NAV_ITEMS } from './components/Navbar';
+import { WorkspaceNavBar, PageHero, Footer } from './components/Layout';
 import AssessScreen from './components/AssessScreen';
 import HistoryScreen from './components/HistoryScreen';
 import AnalyticsScreen from './components/AnalyticsScreen';
@@ -29,7 +29,7 @@ const HEROES = {
   radar: {
     title: 'Country Radar',
     subtitle:
-      'For lenders, funds and NGOs: see where people lack financial access, where climate risk is highest, and where green funding can do the most good.'
+      'For lenders, funds and NGOs: explore all 152 Global Findex 2024 economies, simulate green finance upgrades, and pinpoint high-impact markets.'
   },
   directory: {
     title: 'Green Directory',
@@ -40,7 +40,34 @@ const HEROES = {
 
 export default function App() {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState('assess');
+  const [navHistory, setNavHistory] = useState({ stack: ['assess'], index: 0 });
+  const activeTab = navHistory.stack[navHistory.index];
+  const canGoBack = navHistory.index > 0;
+  const canGoForward = navHistory.index < navHistory.stack.length - 1;
+
+  const navigateTo = useCallback((nextTab) => {
+    setNavHistory((prev) => {
+      if (prev.stack[prev.index] === nextTab) return prev;
+      const truncated = prev.stack.slice(0, prev.index + 1);
+      return { stack: [...truncated, nextTab], index: truncated.length };
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const goBack = useCallback(() => {
+    setNavHistory((prev) =>
+      prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const goForward = useCallback(() => {
+    setNavHistory((prev) =>
+      prev.index < prev.stack.length - 1 ? { ...prev, index: prev.index + 1 } : prev
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const [apiStatus, setApiStatus] = useState({ state: 'waking', dbStatus: '' });
   const [countries, setCountries] = useState([]);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
@@ -111,7 +138,7 @@ export default function App() {
 
   const loadFromHistory = (entry) => {
     setPrefill({ ...entry, nonce: Date.now() });
-    setActiveTab('assess');
+    navigateTo('assess');
   };
 
   const stats = useMemo(() => {
@@ -123,10 +150,11 @@ export default function App() {
   }, [businesses]);
 
   const hero = HEROES[activeTab];
+  const sectionLabel = NAV_ITEMS.find((n) => n.id === activeTab)?.label || 'Overview';
   const chips = [
     { value: stats.count, label: 'verified in directory' },
     { value: `${stats.avg}/100`, label: 'average eco score' },
-    { value: '152', label: 'countries analysed (Findex 2024)' },
+    { value: '152', label: 'economies analysed (Findex 2024)' },
     { value: '83.9%', label: 'ML readiness accuracy' }
   ];
 
@@ -134,21 +162,29 @@ export default function App() {
     <div className="min-h-screen bg-[#EEF5F2] text-slate-900 transition-colors duration-200 dark:bg-[#071411] dark:text-slate-100">
       <Navbar
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={navigateTo}
         apiStatus={apiStatus}
         counts={{ directory: stats.count, history: history.length }}
         theme={theme}
         setTheme={setTheme}
       />
       <div className="pb-24 md:pb-8 md:pl-60 xl:pl-64">
-        <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+          <WorkspaceNavBar
+            sectionLabel={sectionLabel}
+            canGoBack={canGoBack}
+            canGoForward={canGoForward}
+            onBack={goBack}
+            onForward={goForward}
+          />
+
           <PageHero
             title={hero.title}
             subtitle={hero.subtitle}
             chips={chips}
             roleBanner={activeTab === 'assess'}
             activeTab={activeTab}
-            onTabChange={setActiveTab}
+            onTabChange={navigateTo}
           />
 
           {activeTab === 'assess' && (
@@ -156,7 +192,7 @@ export default function App() {
               prefill={prefill}
               onAssessed={handleAssessed}
               onPublished={handlePublished}
-              onJumpToDirectory={() => setActiveTab('directory')}
+              onJumpToDirectory={() => navigateTo('directory')}
             />
           )}
           {activeTab === 'history' && (
@@ -164,7 +200,7 @@ export default function App() {
               history={history}
               onLoad={loadFromHistory}
               onRemove={(id) => setHistory(removeFromHistory(id))}
-              onGoAssess={() => setActiveTab('assess')}
+              onGoAssess={() => navigateTo('assess')}
               resolvedTheme={resolvedTheme}
             />
           )}
@@ -182,7 +218,7 @@ export default function App() {
               onRefresh={loadDirectory}
               bookmarks={bookmarks}
               onToggleBookmark={(id) => setBookmarks(toggleBookmark(id))}
-              onGetListed={() => setActiveTab('assess')}
+              onGetListed={() => navigateTo('assess')}
             />
           )}
 

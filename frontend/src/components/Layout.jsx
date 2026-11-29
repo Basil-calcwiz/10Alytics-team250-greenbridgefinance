@@ -1,24 +1,70 @@
 import React from 'react';
-import { Calculator, Globe2, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import {
+  Calculator,
+  Globe2,
+  ShieldCheck,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react';
+
+export function WorkspaceNavBar({
+  sectionLabel,
+  canGoBack,
+  canGoForward,
+  onBack,
+  onForward
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={!canGoBack}
+          aria-label="Go back"
+          className="inline-flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-emerald-300 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:bg-[#0D201B] dark:text-slate-200 dark:hover:border-emerald-600 dark:hover:text-emerald-300"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          <span>Back</span>
+        </button>
+        <button
+          type="button"
+          onClick={onForward}
+          disabled={!canGoForward}
+          aria-label="Go forward"
+          className="inline-flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-emerald-300 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:bg-[#0D201B] dark:text-slate-200 dark:hover:border-emerald-600 dark:hover:text-emerald-300"
+        >
+          <span>Forward</span>
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+        <span className="hidden sm:inline">GreenBridge Finance</span>
+        <span className="hidden text-slate-300 dark:text-slate-600 sm:inline">/</span>
+        <span className="font-semibold text-slate-800 dark:text-slate-200">{sectionLabel}</span>
+      </div>
+    </div>
+  );
+}
 
 export function PageHero({ title, subtitle, chips = [], roleBanner = false, activeTab, onTabChange }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-700 to-cyan-800 px-6 py-7 text-white shadow-xl shadow-emerald-950/15 ring-1 ring-white/15 dark:from-[#0C352B] dark:via-[#0B2D2A] dark:to-[#0A2934] dark:ring-emerald-400/20 sm:px-8">
-      {/* Subtle Liquid-Glass Ambient Glow Orbs */}
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-700 to-cyan-800 px-6 py-6 text-white shadow-lg shadow-emerald-950/10 ring-1 ring-white/15 dark:from-[#0C352B] dark:via-[#0B2D2A] dark:to-[#0A2934] dark:ring-emerald-400/20 sm:px-8 sm:py-7">
+      {/* Subtle Ambient Glow Orbs */}
       <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 right-20 h-56 w-56 rounded-full bg-cyan-300/20 blur-3xl" />
-      <div className="pointer-events-none absolute left-1/3 top-0 h-32 w-32 rounded-full bg-teal-200/10 blur-2xl" />
 
       <div className="relative">
         <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{title}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-emerald-50/90">{subtitle}</p>
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-emerald-50/90">{subtitle}</p>
 
         {chips.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {chips.map((c) => (
               <span
                 key={c.label}
-                className="rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm ring-1 ring-white/25 backdrop-blur-md"
+                className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25 backdrop-blur-md"
               >
                 <strong className="text-white">{c.value}</strong>{' '}
                 <span className="text-emerald-50/90">{c.label}</span>
@@ -39,7 +85,7 @@ export function PageHero({ title, subtitle, chips = [], roleBanner = false, acti
               {
                 id: 'radar',
                 title: 'Lenders, Banks & NGOs',
-                desc: 'Spot underserved climate-exposed markets via Findex data',
+                desc: 'Explore 152 Findex markets & simulate green growth',
                 icon: Globe2
               },
               {

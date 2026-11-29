@@ -73,7 +73,23 @@ export const formatUsd = (usd) => `$${Math.round(Number(usd || 0)).toLocaleStrin
 
 export function getAnalyticsGreenFiTier(greenReadinessScore) {
   const score = Number(greenReadinessScore || 0);
-  if (score >= 75) return { label: 'Gold', color: 'bg-amber-100 text-amber-800 border-amber-300' };
-  if (score >= 60) return { label: 'Silver', color: 'bg-slate-200 text-slate-800 border-slate-300' };
-  return { label: 'Bronze', color: 'bg-orange-100 text-orange-800 border-orange-300' };
+  if (score >= 55) {
+    return {
+      label: 'Gold',
+      color:
+        'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700'
+    };
+  }
+  if (score >= 30) {
+    return {
+      label: 'Silver',
+      color:
+        'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600'
+    };
+  }
+  return {
+    label: 'Bronze',
+    color:
+      'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-950/70 dark:text-orange-300 dark:border-orange-700'
+  };
 }
