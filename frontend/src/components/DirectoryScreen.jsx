@@ -4,6 +4,7 @@ import {
   Search,
   MapPin,
   Leaf,
+  Check,
   CheckCircle2,
   X,
   Send,
@@ -141,14 +142,24 @@ export default function DirectoryScreen({
           </select>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-neutral-300">
+        <label className="inline-flex cursor-pointer select-none items-center gap-2.5 text-xs font-medium text-neutral-300">
           <input
             type="checkbox"
             checked={savedOnly}
             onChange={(e) => setSavedOnly(e.target.checked)}
-            className="h-4 w-4 rounded border-[#2A2B2A] bg-[#141514] accent-[#3ecfbe]"
+            className="sr-only"
           />
-          Show saved only ({bookmarks.length})
+          <span
+            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
+              savedOnly
+                ? 'border-[#3ecfbe] bg-[#3ecfbe] text-[#141514]'
+                : 'border-[#3A3B3A] bg-[#141514]'
+            }`}
+            aria-hidden="true"
+          >
+            {savedOnly && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+          </span>
+          <span>Show saved only ({bookmarks.length})</span>
         </label>
       </div>
 

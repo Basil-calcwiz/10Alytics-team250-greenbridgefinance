@@ -282,7 +282,7 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
     <div className="space-y-6">
       {/* Role toggle */}
       <div>
-        <p className="nb-section-label mb-2.5">I am a…</p>
+        <p className="nb-section-label mb-2.5">Who are you?</p>
         <div className="inline-flex rounded-lg border border-[#2A2B2A] bg-[#141514] p-1">
           {[['SME', 'Small Business'], ['Individual', 'Personal / Household']].map(([val, label]) => (
             <button
@@ -684,7 +684,25 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
 
   /* ─── MAIN RENDER ─── */
   return (
-    <div className="mx-auto max-w-2xl space-y-0">
+    <div className="mx-auto max-w-2xl space-y-6">
+      {/* Section intro subheading (Agrave Pro) */}
+      <div className="text-left md:text-center">
+        <h2 className="font-cta text-xl font-bold text-neutral-100">
+          {step === 1
+            ? 'Tell us about yourself'
+            : step === 2
+            ? 'Your financial snapshot'
+            : 'Everyday green habits'}
+        </h2>
+        <p className="font-cta mt-1 text-sm text-neutral-400">
+          {step === 1
+            ? 'Start with basic details so we can tailor your score and local currency.'
+            : step === 2
+            ? 'Share your revenue, expenses, and credit history to gauge loan readiness.'
+            : 'Rate your energy, waste, and water practices to calculate eco-savings.'}
+        </p>
+      </div>
+
       {/* Wizard card */}
       <div className="nb-card p-6">
         <StepBar step={step} />

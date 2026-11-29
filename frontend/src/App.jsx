@@ -16,7 +16,9 @@ import {
 
 const HEROES = {
   assess: {
-    title: 'Greener, cheaper future.',
+    title: 'Green scores to',
+    rotatingWords: ['access', 'unlock', 'secure', 'expand'],
+    titleSuffix: '',
     subtitle:
       'Find out how ready you are for a loan, how well you cut fuel, power and waste costs, and exactly what to change to qualify for better terms.'
   },
@@ -139,6 +141,8 @@ export default function App() {
         <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
           <PageHero
             title={hero.title}
+            rotatingWords={hero.rotatingWords}
+            titleSuffix={hero.titleSuffix}
             subtitle={hero.subtitle}
             chips={chips}
             roleBanner={activeTab === 'assess'}

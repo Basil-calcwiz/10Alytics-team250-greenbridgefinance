@@ -1,11 +1,85 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Home, Globe, BookOpen, ArrowUpRight } from 'lucide-react';
 
-export function PageHero({ title, subtitle, chips = [], roleBanner = false, activeTab, onTabChange }) {
+/**
+ * RotatingWord — buttery blur-slide word cycle, Vercel/Apple style.
+ *
+ * Key design decisions (from research):
+ *  - `overflow: hidden` clip wrapper prevents blurred text bleeding outside bounds.
+ *  - Exiting word is `position: absolute` so it doesn't push layout during its out-anim.
+ *  - Entering word is in normal flow and is the sizer.
+ *  - translateY uses px values (not %), which are consistent and don't cause
+ *    "jank" when the parent font-size changes.
+ *  - Expo-out easing `cubic-bezier(0.16, 1, 0.3, 1)` on enter → starts fast,
+ *    glides to a perfect stop. Fast decel-only on exit.
+ *  - `backface-visibility: hidden` + `perspective` on wrapper keeps text
+ *    pixel-crisp once transform reaches identity.
+ *  - Invisible widest-word span prevents width jumps with zero layout shift.
+ */
+function RotatingWord({ words, intervalMs = 2600 }) {
+  const [index, setIndex] = useState(0);
+  const [exitIndex, setExitIndex] = useState(null);
+  const exitTimer = useRef(null);
+
+  useEffect(() => {
+    if (!words || words.length <= 1) return;
+    const id = setInterval(() => {
+      setIndex((curr) => {
+        setExitIndex(curr);
+        clearTimeout(exitTimer.current);
+        exitTimer.current = setTimeout(() => setExitIndex(null), 400);
+        return (curr + 1) % words.length;
+      });
+    }, intervalMs);
+    return () => {
+      clearInterval(id);
+      clearTimeout(exitTimer.current);
+    };
+  }, [words, intervalMs]);
+
+  const widest = words.reduce((a, b) => (a.length >= b.length ? a : b), '');
+
+  return (
+    <span className="word-rotate-wrap" aria-live="polite" aria-atomic="true">
+      {/* Invisible sizer — position:static, sets the wrapper's width & height.
+          Animated words are absolute so they NEVER influence this. */}
+      <span className="word-sizer" aria-hidden="true">{widest}</span>
+
+      {exitIndex !== null && (
+        <span
+          key={`out-${exitIndex}`}
+          className="word-blur-out text-neutral-100"
+          aria-hidden="true"
+        >
+          {words[exitIndex]}
+        </span>
+      )}
+
+      <span key={`in-${index}`} className="word-blur-in text-neutral-100">
+        {words[index]}
+      </span>
+    </span>
+  );
+}
+
+export function PageHero({
+  title,
+  rotatingWords,
+  titleSuffix = '',
+  subtitle,
+  chips = [],
+  roleBanner = false,
+  activeTab,
+  onTabChange
+}) {
   return (
     <section className="mx-auto max-w-2xl py-8 text-center">
       <h1 className="font-cta text-3xl font-bold tracking-tight text-[#3ecfbe] sm:text-4xl">
-        {title}
+        {title}{' '}
+        {rotatingWords && rotatingWords.length > 0 && (
+          <RotatingWord words={rotatingWords} />
+        )}
+        {titleSuffix && <span>{titleSuffix}</span>}
       </h1>
       <p className="font-cta mt-2.5 text-sm leading-relaxed text-neutral-400">
         {subtitle}

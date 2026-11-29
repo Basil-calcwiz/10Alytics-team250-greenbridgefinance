@@ -97,3 +97,102 @@
          border border-[#2A2B2A] bg-[#1C1D1C] px-5 py-2.5 text-sm font-semibold
          text-neutral-200 hover:bg-[#252625];
 }
+
+/* ─── Smooth GPU-accelerated blur + slide-up word transition ─────────────
+   ZERO layout shift design:
+   • .word-rotate-wrap is inline-block with a fixed size set by the invisible
+     widest-word sizer child (position:static, visibility:hidden).
+   • Both animated words are position:absolute so they NEVER affect the
+     wrapper's layout box — the sizer alone controls width/height.
+   • CSS mask fades top/bottom so blur never shows a hard clipped edge.
+──────────────────────────────────────────────────────────────────────── */
+.word-rotate-wrap {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  /* generous clip room so the blurred text never hits a hard edge */
+  padding: 0.3em 0.4em;
+  margin: -0.3em -0.4em;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 22%,
+    #000 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 22%,
+    #000 78%,
+    transparent 100%
+  );
+}
+
+/* Invisible sizer — always in flow, holds width & height */
+.word-sizer {
+  display: block;
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@keyframes wordBlurIn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes wordBlurOut {
+  from {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+/* Both animated words: absolute so they NEVER resize the wrapper */
+.word-blur-in,
+.word-blur-out {
+  position: absolute;
+  inset: 0.3em 0.4em; /* matches wrapper padding */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+}
+
+.word-blur-in {
+  animation: wordBlurIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.word-blur-out {
+  animation: wordBlurOut 0.36s cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-blur-in,
+  .word-blur-out {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
