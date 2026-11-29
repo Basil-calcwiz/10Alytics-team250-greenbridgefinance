@@ -1,7 +1,7 @@
 from fastapi import FastAPI
+from recommender import generate_recommendations
 
 from simulator import simulate_growth
-from recommender import generate_recommendations
 
 app = FastAPI()
 
