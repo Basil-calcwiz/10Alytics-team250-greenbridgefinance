@@ -183,7 +183,7 @@ export default function DirectoryScreen({
             return (
               <article
                 key={b.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md dark:border-slate-800 dark:bg-[#0D1E19] dark:hover:border-emerald-700"
+                className="flex flex-col justify-between rounded-2xl border border-emerald-950/10 border-t-4 border-t-emerald-500 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg dark:border-emerald-500/20 dark:border-t-emerald-400 dark:bg-[#0D201B] dark:hover:border-emerald-500/50"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">

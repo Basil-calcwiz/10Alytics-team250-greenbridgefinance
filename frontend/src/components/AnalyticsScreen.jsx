@@ -130,19 +130,22 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
       label: 'Adults with a bank / mobile-money account',
       value: `${A.financial_inclusion_pct.toFixed(1)}%`,
       icon: Landmark,
-      color: 'text-emerald-600 dark:text-emerald-400'
+      color: 'text-indigo-600 dark:text-indigo-400',
+      accent: 'border-t-indigo-500'
     },
     {
       label: 'Adults who pay digitally',
       value: `${A.digital_payment_adoption_pct.toFixed(1)}%`,
       icon: Smartphone,
-      color: 'text-teal-600 dark:text-teal-400'
+      color: 'text-teal-600 dark:text-teal-400',
+      accent: 'border-t-teal-500'
     },
     {
       label: 'Climate risk (0-100)',
       value: A.climate_vulnerability_index.toFixed(1),
       icon: CloudRain,
-      color: 'text-amber-600 dark:text-amber-400'
+      color: 'text-rose-600 dark:text-rose-400',
+      accent: 'border-t-rose-500'
     }
   ];
 
@@ -180,7 +183,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
             return (
               <div
                 key={k.label}
-                className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-700/70 dark:bg-[#0B1915]"
+                className={`rounded-2xl border border-slate-200/80 border-t-4 ${k.accent} bg-slate-50/70 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/70 dark:bg-[#091814]`}
               >
                 <div className="flex items-start justify-between gap-2 text-slate-500 dark:text-slate-400">
                   <span className="text-xs font-semibold">{k.label}</span>
@@ -192,7 +195,7 @@ export default function AnalyticsScreen({ countries, loading, resolvedTheme }) {
               </div>
             );
           })}
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/40">
+          <div className="rounded-2xl border border-emerald-200 border-t-4 border-t-emerald-500 bg-emerald-50/70 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-emerald-800/70 dark:bg-emerald-950/40">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
                 GreenFi Readiness

@@ -130,7 +130,7 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F3F7F5] text-slate-900 transition-colors duration-200 dark:bg-[#07120F] dark:text-slate-100">
+    <div className="min-h-screen bg-[#EEF5F2] text-slate-900 transition-colors duration-200 dark:bg-[#071411] dark:text-slate-100">
       <Navbar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -141,7 +141,14 @@ export default function App() {
       />
       <div className="pb-24 md:pb-8 md:pl-60 xl:pl-64">
         <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-          <PageHero title={hero.title} subtitle={hero.subtitle} chips={chips} />
+          <PageHero
+            title={hero.title}
+            subtitle={hero.subtitle}
+            chips={chips}
+            roleBanner={activeTab === 'assess'}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+          />
 
           {activeTab === 'assess' && (
             <AssessScreen

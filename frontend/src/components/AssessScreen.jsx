@@ -27,6 +27,7 @@ import { mirrorCalculateScores, estimateMonthlyImpact, tierShort } from '../util
 import { submitAssessment, publishAssessmentBadge } from '../services/api';
 import { openReport } from '../utils/report';
 import ScoreGauge from './ScoreGauge';
+import MatchedOffers from './MatchedOffers';
 
 const LABELS = {
   SME: {
@@ -718,6 +719,9 @@ export default function AssessScreen({ prefill, onAssessed, onPublished, onJumpT
                   </div>
                 )}
               </div>
+
+              {/* Matched Green Financing & Upgrade Offers */}
+              <MatchedOffers result={result} assessedInputs={assessedInputs} />
             </>
           )}
         </div>
